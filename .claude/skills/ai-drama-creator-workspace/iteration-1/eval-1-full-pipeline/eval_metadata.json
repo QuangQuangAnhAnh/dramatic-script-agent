@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "full-pipeline-story-and-production-bible",
+  "prompt": "I want to make a 10-episode drama series about a woman who finds out her husband has a secret second family living across town. It's going to be intense and emotional — like a psychological thriller mixed with romance betrayal. Start with the story bible and production bible first.",
+  "assertions": [
+    {"id": "has_10_episode_arc_table", "description": "story-bible.md contains a table or list covering all 10 episodes"},
+    {"id": "all_episodes_have_cliffhangers", "description": "Every episode entry in the arc includes a cliffhanger or hook"},
+    {"id": "has_at_least_2_character_sheets", "description": "production-bible.md has detailed sheets for at least 2 characters"},
+    {"id": "character_has_appearance_details", "description": "At least one character sheet includes age, hair, eyes, outfit specifics"},
+    {"id": "has_voice_profile", "description": "At least one character has a voice profile with tone/pacing/emotion notes"},
+    {"id": "has_visual_style_guide", "description": "production-bible.md contains a visual style guide with color palette and lighting"},
+    {"id": "has_env_codes_or_locations", "description": "production-bible.md includes named/coded locations with descriptions"},
+    {"id": "has_image_gen_prompt_fragments", "description": "At least one environment has a reusable image generation prompt fragment"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "all-ai-prompts-episode-6-midpoint",
+  "prompt": "I need all the AI prompts to produce episode 6 of my series. Character 'Lin' is a 26-year-old Chinese woman, sleek black hair, sharp eyes, red qipao. Character 'David' is a 35-year-old man, grey suit, cold expression. Style: cinematic dark, deep red and black palette, dramatic lighting. Episode 6 midpoint reveal. 3 shots. Generate: Nano Banana images, Veo 3.1 video, Minimax voice, Suno music, FFmpeg merge.",
+  "assertions": [
+    {"id": "has_character_reference_step", "description": "Includes a character reference image generation step (5A) before scene images"},
+    {"id": "uses_correct_nano_banana_model", "description": "Prompts reference fal-ai/nano-banana-2"},
+    {"id": "uses_correct_veo_model", "description": "Video prompts reference fal-ai/veo3/image-to-video"},
+    {"id": "uses_correct_minimax_model", "description": "Voice prompts reference fal-ai/minimax/speech-02-hd"},
+    {"id": "all_images_use_9_16", "description": "All image generation prompts specify 9:16 aspect ratio"},
+    {"id": "veo_duration_valid", "description": "Veo clip durations are 4s, 6s, or 8s (valid values)"},
+    {"id": "minimax_has_emotion_tags", "description": "Minimax voice blocks include an emotion: field with valid values"},
+    {"id": "minimax_has_pause_markers", "description": "Minimax text includes pause markers like <#x.x#>"},
+    {"id": "ffmpeg_scales_to_9_16", "description": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080"},
+    {"id": "has_suno_prompt", "description": "Suno music prompt section is present"},
+    {"id": "has_production_checklist", "description": "A production checklist is included"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "story-bible.md contains a table or list covering all 10 episodes", "passed": true, "evidence": "Markdown table with rows Ep 1–10 under '10-Episode Arc'"},
+    {"text": "Every episode entry in the arc includes a cliffhanger or hook", "passed": false, "evidence": "Ep 2 cliffhanger is 'Claire sets their wedding photo face-down' (an action, not a hook); Ep 10 'The city seen whole, from above' is a closing image, not a cliffhanger"},
+    {"text": "production-bible.md has detailed sheets for at least 2 characters", "passed": true, "evidence": "Sheets for Claire Weston, Morgan Shaw, Daniel Weston, and Diane Park — 4 characters"},
+    {"text": "At least one character sheet includes age, hair, eyes, outfit specifics", "passed": false, "evidence": "Claire: 'Dark hair, always neat', 'Conservative work attire — blazers, tailored pants' — no specific age, eye color, hair color, or named outfit items"},
+    {"text": "At least one character has a voice profile with tone/pacing/emotion notes", "passed": false, "evidence": "Voice sections contain only 2-3 lines (e.g. 'Calm and measured', 'Controlled emotions', 'American accent') — no pacing or detailed emotion range notes"},
+    {"text": "production-bible.md contains a visual style guide with color palette and lighting", "passed": false, "evidence": "Only one line each: 'Color palette: Cool blues and grays for Claire's world' and 'Lighting: Natural light, practical sources' — no named palette colors or detailed lighting spec"},
+    {"text": "production-bible.md includes named/coded locations with descriptions", "passed": true, "evidence": "Five named locations listed (Claire and Daniel's Home, Morgan's Home, Claire's Architecture Studio, The Diner, PI Office) with brief descriptions"},
+    {"text": "At least one environment has a reusable image generation prompt fragment", "passed": false, "evidence": "No image generation prompt fragments present in any location entry"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "eval_id": 2,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is Vietnamese, e.g. 'Tôi đã quen với cái chết.', 'Ai... ai đang nhắn tin cho tao?'"},
+    {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"},
+    {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: 'FADE TO BLACK — Còn 6 ngày.'; Ep02: Linh freezes 'Còn 5 ngày.'; Ep03: hand grabs Linh from behind"},
+    {"text": "Scripts include continuity notes linking episodes", "passed": false, "evidence": "No continuity bridge sections present in any script; episodes are self-contained with countdown title cards only"},
+    {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": false, "evidence": "Storyboard has 8 shots (SHOT 1 through SHOT 8), explicitly labeled — exceeds the 3-5 shot range for 30s episodes"},
+    {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot durations: 3+5+6+4+5+5+2+2 = 32 seconds, under 35s limit"},
+    {"text": "Storyboard references 9:16 vertical format", "passed": false, "evidence": "No mention of 9:16 aspect ratio anywhere in the storyboard"},
+    {"text": "Scripts include translation block or language notes", "passed": false, "evidence": "No translation block or language notes in any script; Vietnamese text used without English translations"}
+  ]
+}

@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "ai-drama-creator", "runs": [{"id": "eval-1-full-pipeline-with_skill", "prompt": "I want to make a 10-episode drama series about a woman who finds out her husband has a secret second family living across town. It's going to be intense and emotional \u2014 like a psychological thriller mixed with romance betrayal. Start with the story bible and production bible first.", "eval_id": 1, "outputs": [{"name": "production-bible.md", "type": "text", "content": "# The Other Wife \u2014 Production Bible\n\n## Visual Style Guide\n- **Art style:** Photorealistic cinematic \u2014 grounded and hyperreal, not stylized\n- **Color palette:**\n  - Primary: Cold slate blue \u2014 distance, numbness, the ache of ordinary life\n  - Secondary: Warm amber/honey \u2014 memory, intimacy, the seductive comfort of the lie\n  - Accent: Pale bone white \u2014 truth stripped bare, revelation\n  - Avoid: Saturated reds (too on-the-nose), greens (wrong emotional register for this story)\n- **Lighting:** Motivated natural light with deep shadow pockets \u2014 windows and lamps only, no fill light feel; scenes of discovery lit with harsh overhead or phone-screen glow\n- **Camera style:** Intimate close-ups on hands and faces, shallow depth of field, slow push-ins during confrontation; static wide shots when characters are emotionally paralyzed\n- **Reference aesthetic:** Gone Girl meets Normal People \u2014 cold precision wrapped in domestic warmth\n\n---\n\n## Characters\n\n### Maya Chen\n**Role:** Protagonist\n**Appears in episodes:** 1\u201310\n**Nano Banana reference image seed:** [fill after first gen]\n**Nano Banana reference image URL:** [fill after first gen]\n\n#### Appearance\n- Age: 38-year-old woman\n- Ethnicity / skin tone: Chinese-American, warm medium beige complexion\n- Hair: Dark brown-black, collar-length bob, always neat \u2014 becomes slightly undone from Ep 6 onward as her control slips\n- Eyes: Dark brown, almond-shaped, unusually steady \u2014 people find her gaze unsettling\n- Build: Slim and upright, carries herself like someone who has been told to take up less space and decided not to\n- Signature outfit (Ep 1\u20135): Tailored slate-gray blazer over a white silk blouse, dark trousers, minimal gold jewelry \u2014 always the amber necklace Daniel gave her\n- Signature outfit (Ep 6\u201310): The blazer is gone. Soft black sweater, straight-leg jeans \u2014 she has stopped performing competence\n- Distinguishing features: A thin scar through her left eyebrow (childhood accident); always wears the amber pendant necklace until Ep 6, when she removes it and does not put it back on\n\n#### Voice Profile (Minimax)\n- Voice ID: [assign after selection]\n- Tone: Low, precise, controlled \u2014 warmth present but never unguarded\n- Accent: Neutral American with very slight formality\n- Pacing: Measured, deliberate \u2014 speeds up only when she is frightened\n- Emotional range: Composed baseline; cracks into cold fury rather than tears; one moment of raw grief in Ep 7 (the only time she cries)\n- Language(s) this character speaks: English\n\n---\n\n### Ren Soriano\n**Role:** Co-protagonist / mirror character\n**Appears in episodes:** 2\u201310\n**Nano Banana reference image seed:** [fill after first gen]\n**Nano Banana reference image URL:** [fill after first gen]\n\n#### Appearance\n- Age: 33-year-old woman\n- Ethnicity / skin tone: Filipino-American, warm golden-brown complexion, visibly pregnant from Ep 3 onward\n- Hair: Black, long (mid-back), wavy, usually loose or in a messy bun with escaped strands\n- Eyes: Dark brown, wide and expressive \u2014 emotion lives close to the surface\n- Build: Soft and rounded, especially with pregnancy; moves with unhurried energy\n- Signature outfit (Ep 2\u20135): Loose floral wrap dresses or soft cotton tees with high-waisted jeans \u2014 warm, domestic, comfortable\n- Signature outfit (Ep 6\u201310): Simpler, harder \u2014 dark maternity clothes, no jewelry, Daniel's absence visible in her appearance\n- Distinguishing features: A small rose tattoo on the inside of her left wrist; always wearing small gold hoop earrings until Ep 6, when she removes them\n\n#### Voice Profile (Minimax)\n- Voice ID: [assign after selection]\n- Tone: Warm, open, slightly husky\n- Accent: Mild Filipino-American accent, very approachable\n- Pacing: Natural and conversational \u2014 emotions come quickly\n- Emotional range: Joyful and expressive in early episodes; devastation is loud and physical (not controlled like Maya's)\n- Language(s) this character speaks: English; brief Tagalog in Ep 7 (grief monologue)\n\n---\n\n### Daniel Cho\n**Role:** Antagonist (sympathetic surface, hollow core)\n**Appears in episodes:** 1\u20139\n**Nano Banana reference image seed:** [fill after first gen]\n**Nano Banana reference image URL:** [fill after first gen]\n\n#### Appearance\n- Age: 42-year-old man\n- Ethnicity / skin tone: Korean-American, medium-light olive complexion\n- Hair: Black, slightly silver at the temples, neatly parted \u2014 always groomed\n- Eyes: Dark brown, kind-looking \u2014 that is what makes him dangerous\n- Build: Lean and tall, well-dressed without trying too hard\n- Signature outfit (Ep 1\u20135): Charcoal business suits, loosened tie at home \u2014 perpetually arriving or departing\n- Signature outfit (Ep 6\u20139): Increasingly disheveled as his control collapses \u2014 jacket off, collar open, shadows under his eyes\n- Distinguishing features: A plain silver wedding band (worn at both households \u2014 two identical rings); a habit of touching his jaw when he is lying\n\n#### Voice Profile (Minimax)\n- Voice ID: [assign after selection]\n- Tone: Smooth, reassuring, easy \u2014 designed to make people feel safe\n- Accent: Neutral American\n- Pacing: Unhurried and confident until Ep 6, then halting and over-explained\n- Emotional range: Charming and opaque early; desperate and self-pitying in Ep 6\u20139\n- Language(s) this character speaks: English\n\n---\n\n### Grace Park\n**Role:** Supporting \u2014 private investigator, Maya's ally\n**Appears in episodes:** 3, 4, 7, 8, 9\n**Nano Banana reference image seed:** [fill after first gen]\n**Nano Banana reference image URL:** [fill after first gen]\n\n#### Appearance\n- Age: 50-year-old woman\n- Ethnicity / skin tone: Korean-American, warm medium complexion, few visible lines\n- Hair: Short salt-and-pepper, natural, practical\n- Eyes: Sharp hazel-brown behind wire-frame glasses\n- Build: Compact and still \u2014 wastes no movement\n- Signature outfit (all episodes): Dark utility jacket, plain black turtleneck, comfortable flat shoes\n- Distinguishing features: Always has a small spiral notebook; never smiles unless she has already decided something\n\n#### Voice Profile (Minimax)\n- Voice ID: [assign after selection]\n- Tone: Dry, economical, never theatrical\n- Accent: Neutral American with occasional dry wit\n- Pacing: Slow and deliberate \u2014 lets silence do the work\n- Emotional range: Professionally flat; one moment of visible anger in Ep 8\n- Language(s) this character speaks: English\n\n---\n\n## Environment Library\n\n### ENV_MAYA_HOME: Maya and Daniel's Suburban House\n- **Description:** A meticulously designed modern home \u2014 open plan, slate gray and white tones, glass and concrete. Beautiful in a way that feels slightly cold. Maya designed it herself.\n- **Appears in episodes:** 1, 2, 4, 6, 7, 10\n- **Time of day typically shown:** Morning (Ep 1\u20135); night (Ep 6\u20137)\n- **Key visual elements:** A long kitchen island, pendant lights, a framed architectural print on the wall, the amber necklace hanging from a hook by the door\n- **Mood:** Beautiful and suffocating\n- **Image gen reference prompt fragment:** \"modern open-plan suburban home interior, slate gray and white palette, concrete countertops, architectural minimalism, cold natural light through large windows, 9:16 vertical\"\n\n### ENV_REN_HOME: Ren's Warm Family House\n- **Description:** A smaller, older craftsman-style house \u2014 lived-in and warm. Children's drawings on the fridge, a bassinet in the corner, mismatched throw pillows.\n- **Appears in episodes:** 2, 3, 5, 6, 7\n- **Time of day typically shown:** Morning and late afternoon\n- **Key visual elements:** Yellow kitchen walls, a full fridge covered in magnets and kids' art, a worn wooden table, warm lamp glow\n- **Mood:** Warmth that will be destroyed\n- **Image gen reference prompt fragment:** \"cozy craftsman-style home interior, warm amber and yellow tones, lived-in family house, children's drawings on refrigerator, soft lamp lighting, 9:16 vertical\"\n\n### ENV_COFFEE_SHOP: Downtown Coffee Shop\n- **Description:** An independent coffee shop \u2014 exposed brick, wooden tables, low background noise. Neutral territory.\n- **Appears in episodes:** 5\n- **Time of day typically shown:** Late morning\n- **Key visual elements:** Two mismatched mugs, a window with afternoon light cutting through, the glow of a phone screen on the table\n- **Mood:** Ordinary and devastating\n- **Image gen reference prompt fragment:** \"independent coffee shop interior, exposed brick walls, wooden tables, warm diffused morning light, two coffee mugs on table, casual urban atmosphere, 9:16 vertical\"\n\n### ENV_OFFICE: Daniel's Corporate Office\n- **Description:** A glass-and-chrome office tower floor \u2014 open plan, clean lines. The kind of place where men like Daniel look important.\n- **Appears in episodes:** 1, 2, 9\n- **Time of day typically shown:** Daytime\n- **Key visual elements:** Floor-to-ceiling glass windows with city view, a clean desk with a single framed photo, a conference room behind glass\n- **Mood:** Powerful and exposed\n- **Image gen reference prompt fragment:** \"modern corporate office interior, glass walls, chrome accents, city skyline view through floor-to-ceiling windows, clean desk, professional lighting, 9:16 vertical\"\n\n### ENV_PI_OFFICE: Grace Park's Investigation Office\n- **Description:** A small, deliberately unglamorous office \u2014 filing cabinets, a corkboard covered in pinned documents and photographs.\n- **Appears in episodes:** 3, 4, 8\n- **Time of day typically shown:** Afternoon into evening\n- **Key visual elements:** A corkboard pinned with surveillance photos and string connections, a manila folder on the desk, a half-drunk coffee cup\n- **Mood:** Focused, claustrophobic, revelatory\n- **Image gen reference prompt fragment:** \"small private investigator office interior, cluttered corkboard with pinned photographs and evidence strings, filing cabinets, single desk lamp, documentary realism, 9:16 vertical\"\n\n### ENV_STREET_OUTSIDE: The Street Outside Ren's House\n- **Description:** A quiet residential street in an older neighborhood \u2014 lined with mature trees. Maya's car parked across the street, engine off. Everything seen through a windshield.\n- **Appears in episodes:** 2, 4\n- **Time of day typically shown:** Early morning\n- **Key visual elements:** The view through a car windshield, morning mist, the yellow house visible across the street\n- **Mood:** Dread, voyeurism, the shattering of the ordinary\n- **Image gen reference prompt fragment:** \"view through car windshield of residential street, early morning, mature trees, quiet suburban neighborhood, mist, watching from a distance, 9:16 vertical\"\n"}, {"name": "story-bible.md", "type": "text", "content": "# The Other Wife\n\n## Logline\nWhen a grieving wife discovers her husband of twelve years has been living a second life \u2014 complete with a second wife and two young children \u2014 across town, she must decide whether to destroy him, become him, or find a way to survive the wreckage of everything she thought was real.\n\n## World & Setting\n- **Time period:** Present day\n- **Location(s):** A mid-size American city \u2014 upscale suburb (the wife's neighborhood), working-class neighborhood across town (the second family's home), corporate office tower, a private investigator's cramped office, a lakeside park\n- **Atmosphere:** Crisp domesticity rotting from the inside \u2014 manicured lawns and granite countertops that hide the stench of betrayal; a world where the most dangerous lies look exactly like love\n\n## Core Conflict\nMaya Chen, a successful architect, unravels her husband Daniel's decade-long double life and must choose between vengeance, justice, or the terrifying possibility that part of her still loves him \u2014 while his second wife, Ren, fights for the same man from across town, neither woman knowing the other exists until they collide.\n\n## Themes\n1. Identity and self-erasure \u2014 how much of who we are is built on who we trust\n2. The violence of secrets \u2014 how withheld truth is its own form of cruelty\n3. Complicity and culpability \u2014 what happens when the victim and the villain blur\n\n## Target Language(s)\nEnglish (primary)\n\n## 10-Episode Arc\n\n| Ep | Title | Story Beat | Cliffhanger/Hook |\n|----|-------|-----------|-----------------|\n| 01 | \"Perfect Life\" | Maya finds a grocery receipt in Daniel's coat \u2014 wrong neighborhood, wrong store, wrong brand of children's cereal they never buy. She laughs it off. Then she Googles the address. | She finds a family photo on social media: Daniel, a woman, two small children. His arm around them. His smile. |\n| 02 | \"The Address\" | Maya drives to the address. She parks. She watches. She sees Daniel leave for work \u2014 kissing a woman named Ren goodbye at the door, ruffling a little boy's hair. Maya vomits in her car. | Daniel calls Maya from the office \u2014 \"good morning, love\" \u2014 and she answers with perfect calm. We see her hands shaking. |\n| 03 | \"The Investigator\" | Maya hires PI Grace Park, who confirms Daniel has maintained both households for 9 years. Ren believes she is his only wife. They were married in a private ceremony in another state. Maya learns Ren is pregnant with their third child. | Grace hands Maya a photo of Ren's baby shower invitation \u2014 and Maya recognizes the restaurant. It's where Daniel took her for their anniversary last month. |\n| 04 | \"Parallel Lives\" | Maya begins cataloguing everything \u2014 every trip, every \"late meeting,\" every gift she was given that Ren also received. She finds Daniel bought them identical necklaces for Christmas. Split-screen of both women wearing them. | Maya calls Ren's number. It rings. Ren picks up. Maya says nothing. She just breathes. |\n| 05 | \"First Contact\" | Maya engineers a \"chance\" meeting with Ren at a coffee shop. They talk for 45 minutes, neither knowing. Ren is warm, funny, exhausted from pregnancy. Maya realizes: she likes her. | At the end of the coffee shop scene, Ren's phone screen lights up \u2014 a text from \"Daniel.\" Maya sees the name and her world stops. |\n| 06 | \"The Point of No Return\" | Maya confronts Daniel in their kitchen with the evidence. He doesn't deny it. He weeps. He says he loves them both. He begs. Maya doesn't scream. She's completely silent \u2014 then tells him he has 24 hours to tell Ren himself, or she will. | Daniel drives to Ren's house. We watch through the window as he tells her. Her face crumbles. Then \u2014 she picks up a kitchen knife. |\n| 07 | \"Two Widows\" | Ren doesn't hurt Daniel \u2014 she throws him out. Both women are now alone, shattered. Neither can sleep. Maya sends Ren a message: \"I think we need to meet. For real this time.\" | Ren arrives at Maya's front door. They stand face to face for the first time, fully knowing. Neither speaks. |\n| 08 | \"What We Were Owed\" | Maya and Ren, in a fragile and bizarre alliance, begin comparing timelines, filling in the gaps of each other's lives. They realize Daniel manipulated them both strategically \u2014 using each woman's fears against her to keep both relationships stable. One discovery: Daniel has a third woman. | The third woman, Sasha, shows up at Daniel's office and is caught on security footage \u2014 handing him an envelope. Grace the PI intercepts a copy. Inside: a paternity test. |\n| 09 | \"The Reckoning\" | Maya, Ren, and Grace confront Daniel together at his office. He is exposed \u2014 professionally, legally, personally. Ren goes into early labor during the confrontation. | As Ren is rushed to hospital, Maya goes with her \u2014 holding her hand in the ambulance while Daniel is detained. In the ambulance, Ren grabs Maya's wrist: \"What do we do now?\" |\n| 10 | \"After\" | Six months later. Ren has had her baby. Daniel faces criminal bigamy charges. Maya has dissolved the marriage and is designing a new building \u2014 her first solo commission. Final scene: Maya opens her laptop and sees a message from an unknown name. She clicks it. Her expression shifts. | The message is from a woman in another city: \"I think your husband was my husband too.\" Maya stares at the screen. Slow smile. Then she starts typing. |\n"}], "grading": {"eval_id": 1, "run_type": "with_skill", "expectations": [{"text": "story-bible.md contains a table or list covering all 10 episodes", "passed": true, "evidence": "Markdown table with rows Ep 01\u201310 under '10-Episode Arc'"}, {"text": "Every episode entry in the arc includes a cliffhanger or hook", "passed": true, "evidence": "All 10 rows have a populated 'Cliffhanger/Hook' column with specific story beats"}, {"text": "production-bible.md has detailed sheets for at least 2 characters", "passed": true, "evidence": "Full sheets for Maya Chen, Ren Soriano, Daniel Cho, and Grace Park \u2014 4 characters"}, {"text": "At least one character sheet includes age, hair, eyes, outfit specifics", "passed": true, "evidence": "Maya: age 38, 'Dark brown-black, collar-length bob', 'Dark brown, almond-shaped' eyes, 'Tailored slate-gray blazer over a white silk blouse, dark trousers'"}, {"text": "At least one character has a voice profile with tone/pacing/emotion notes", "passed": true, "evidence": "Maya Voice Profile: 'Tone: Low, precise, controlled', 'Pacing: Measured, deliberate', 'Emotional range: Composed baseline; cracks into cold fury'"}, {"text": "production-bible.md contains a visual style guide with color palette and lighting", "passed": true, "evidence": "Visual Style Guide with palette (Cold slate blue, Warm amber/honey, Pale bone white) and lighting ('Motivated natural light with deep shadow pockets')"}, {"text": "production-bible.md includes named/coded locations with descriptions", "passed": true, "evidence": "Six coded environments: ENV_MAYA_HOME, ENV_REN_HOME, ENV_COFFEE_SHOP, ENV_OFFICE, ENV_PI_OFFICE, ENV_STREET_OUTSIDE \u2014 each with description"}, {"text": "At least one environment has a reusable image generation prompt fragment", "passed": true, "evidence": "Every environment has an 'Image gen reference prompt fragment', e.g. ENV_MAYA_HOME: 'modern open-plan suburban home interior, slate gray and white palette, 9:16 vertical'"}]}}, {"id": "eval-1-full-pipeline-without_skill", "prompt": "I want to make a 10-episode drama series about a woman who finds out her husband has a secret second family living across town. It's going to be intense and emotional \u2014 like a psychological thriller mixed with romance betrayal. Start with the story bible and production bible first.", "eval_id": 1, "outputs": [{"name": "production-bible.md", "type": "text", "content": "# The Other Side of Town \u2014 Production Bible\n\n## Visual Style Guide\n- **Art style:** Realistic, grounded\n- **Color palette:** Cool blues and grays for Claire's world; warmer tones for Morgan's home\n- **Lighting:** Natural light, practical sources\n- **Camera style:** Close-ups for emotional moments, wider shots for establishing scenes\n\n---\n\n## Characters\n\n### Claire Weston\n**Role:** Protagonist\n**Appears in:** Episodes 1\u201310\n\n**Appearance:**\n- 38-year-old woman, professional appearance\n- Dark hair, always neat and composed\n- Conservative work attire \u2014 blazers, tailored pants\n- Appears polished and controlled at all times\n\n**Voice:**\n- Calm and measured\n- Controlled emotions\n- American accent\n\n---\n\n### Morgan Shaw\n**Role:** Second wife (unknowing)\n**Appears in:** Episodes 3\u201310\n\n**Appearance:**\n- Early 30s woman, warm and approachable\n- Longer hair, more casual style\n- Comfortable, homey clothing\n- Warm, open expression\n\n**Voice:**\n- Warmer and more expressive than Claire\n- Emotional, genuine\n- American accent\n\n---\n\n### Daniel Weston\n**Role:** Antagonist\n**Appears in:** Episodes 1\u20139\n\n**Appearance:**\n- Early 40s man, well-groomed\n- Business casual \u2014 suits for work, relaxed at home\n- Charming, trustworthy appearance\n- Silver at the temples\n\n**Voice:**\n- Smooth and reassuring\n- Becomes increasingly fractured from Episode 6 onward\n\n---\n\n### Diane Park\n**Role:** Private investigator\n**Appears in:** Episodes 3\u20139\n\n**Appearance:**\n- 50s woman, practical and no-nonsense\n- Simple dark clothing\n- Glasses\n- Nothing flashy\n\n**Voice:**\n- Dry and factual\n- Professional distance\n\n---\n\n## Locations\n\n### Claire and Daniel's Home\n- Modern, upscale, architecturally designed\n- Cool tones, minimal decor\n- Claire's domain \u2014 she designed it\n\n### Morgan's Home\n- Warmer, lived-in, family-oriented\n- Kids' toys, comfortable furniture\n- The contrast to Claire's home is stark\n\n### Claire's Architecture Studio\n- Professional space\n- Where she does her investigative work late at night\n\n### The Diner\n- Neutral meeting ground\n- Where Claire and Morgan eventually confront each other\n\n### PI Office\n- Small, functional\n- Corkboard with evidence\n"}, {"name": "story-bible.md", "type": "text", "content": "# The Other Side of Town\n\n## Logline\nWhen meticulous architect Claire Weston, 38, discovers her devoted husband of twelve years has been maintaining a complete second family just four miles across the city, her carefully constructed world collapses into obsession, grief, and a terrifying question: which life was the lie, and which woman will survive the truth?\n\n## World & Setting\n- **Time period:** Present day\n- **Location(s):** A mid-size American city \u2014 upscale neighborhood (Claire's home), working-class neighborhood across town (the second family's home), Claire's architecture studio, a diner, a lawyer's office\n- **Atmosphere:** The ordinary made sinister \u2014 suburban comfort hiding a long-running deception\n\n## Core Conflict\nClaire Weston discovers her husband Daniel has been living a secret life with a second woman, Morgan, for years. As Claire unravels the truth, she must decide what to do with it \u2014 while Morgan remains unaware \u2014 until the two women inevitably collide.\n\n## Themes\n- Architecture of deception\n- Identity reconstruction\n- Female solidarity vs. competition\n- Willful blindness\n- Grief without a body\n- Justice vs. revenge vs. healing\n\n## Target Language(s)\nEnglish\n\n## 10-Episode Arc\n\n| Ep | Title | Key Event | Cliffhanger |\n|----|-------|-----------|-------------|\n| 1 | Halcyon | Claire spots Daniel in a photo with another family | She enlarges the photo at 2 a.m. \u2014 no doubt remains |\n| 2 | Reconnaissance | Investigation begins; Daniel's double life shown in full | Claire sets their wedding photo face-down |\n| 3 | Morgan | Morgan's world fully introduced | Split-screen: both women decide to investigate |\n| 4 | The Width of Four Miles | PI confirms bigamy | Claire screenshots Morgan's photo, labels it \"Project\" |\n| 5 | Controlled Demolition | Near-miss at coffee shop; Claire begins planning | Claire spreads surveillance photos on her drafting table |\n| 6 | First Contact | Claire engineers a meeting with Morgan | Morgan calls Claire: \"I think we need to talk\" |\n| 7 | Inventory | The diner confrontation; sharing Daniel's identical stories | Daniel senses the shift in his two worlds |\n| 8 | Load-Bearing Walls | Legal strategy; Daniel's performance frays | Daniel confronts Claire in her studio |\n| 9 | Demolition Day | The three-way confrontation; Daniel's full collapse | \"What do we do now?\" |\n| 10 | The Other Side | Six months later; both women rebuilding | The city seen whole, from above |\n"}], "grading": {"eval_id": 1, "run_type": "without_skill", "expectations": [{"text": "story-bible.md contains a table or list covering all 10 episodes", "passed": true, "evidence": "Markdown table with rows Ep 1\u201310 under '10-Episode Arc'"}, {"text": "Every episode entry in the arc includes a cliffhanger or hook", "passed": false, "evidence": "Ep 2 cliffhanger is 'Claire sets their wedding photo face-down' (an action, not a hook); Ep 10 'The city seen whole, from above' is a closing image, not a cliffhanger"}, {"text": "production-bible.md has detailed sheets for at least 2 characters", "passed": true, "evidence": "Sheets for Claire Weston, Morgan Shaw, Daniel Weston, and Diane Park \u2014 4 characters"}, {"text": "At least one character sheet includes age, hair, eyes, outfit specifics", "passed": false, "evidence": "Claire: 'Dark hair, always neat', 'Conservative work attire \u2014 blazers, tailored pants' \u2014 no specific age, eye color, hair color, or named outfit items"}, {"text": "At least one character has a voice profile with tone/pacing/emotion notes", "passed": false, "evidence": "Voice sections contain only 2-3 lines (e.g. 'Calm and measured', 'Controlled emotions', 'American accent') \u2014 no pacing or detailed emotion range notes"}, {"text": "production-bible.md contains a visual style guide with color palette and lighting", "passed": false, "evidence": "Only one line each: 'Color palette: Cool blues and grays for Claire's world' and 'Lighting: Natural light, practical sources' \u2014 no named palette colors or detailed lighting spec"}, {"text": "production-bible.md includes named/coded locations with descriptions", "passed": true, "evidence": "Five named locations listed (Claire and Daniel's Home, Morgan's Home, Claire's Architecture Studio, The Diner, PI Office) with brief descriptions"}, {"text": "At least one environment has a reusable image generation prompt fragment", "passed": false, "evidence": "No image generation prompt fragments present in any location entry"}]}}, {"id": "eval-2-scripts-storyboard-with_skill", "prompt": "Write the scripts for episodes 1, 2, and 3 of my drama. The story: a young detective starts receiving text messages from a future version of herself warning her about a murder that hasn't happened yet. Each episode is 30 seconds, Vietnamese language, emotional and suspenseful. I need the scripts plus the storyboard for episode 1.", "eval_id": 2, "outputs": [{"name": "episode-01-script.md", "type": "text", "content": "# Episode 01: Tin Nh\u1eafn T\u1eeb T\u01b0\u01a1ng Lai (Message From The Future)\n**Duration target:** 30 seconds\n**Primary language:** Vietnamese\n**Characters:** Linh (protagonist), Unknown Sender (future Linh \u2014 voice only)\n**Locations:** ENV_BEDROOM\n\n---\n\n## Continuity Bridge\n- **Carries over from Ep [N-1]:** N/A \u2014 series opening\n- **Plants for Ep [N+1]:** Who is sending these texts? Is it really Linh's future self? Minh's death is 16 minutes away \u2014 can it be stopped?\n\n---\n\n## Opening Hook (0\u20133s)\nA phone screen fills the frame in extreme close-up. 3:17 AM timestamp visible. A notification lights up the dark \u2014 sender ID: **LINH (T\u00d4I)** \u2014 \"LINH (ME)\". Message preview: *\"\u0110\u1eebng \u0111\u1ebfn \u0111\u00f3.\"* The viewer reads it the same moment Linh does.\n\n---\n\n## Scene 1 \u2014 The Text (3\u201315s)\n**Location:** ENV_BEDROOM\n**Characters:** Linh (24, in bed, half-asleep)\n**Action:** Linh jolts awake, grabs her phone. Reads the message. Her face shifts from groggy to rigid. A second text arrives mid-read \u2014 a photo attachment.\n\n**Dialogue:**\n> **Linh:** *(whispering)* \"S\u1ed1 \u0111i\u1ec7n tho\u1ea1i c\u1ee7a... t\u00f4i?\"\n\n**Narration:**\n> *(Linh, inner voice)* \"T\u00f4i ch\u01b0a bao gi\u1edd g\u1eedi tin n\u00e0y.\"\n\n---\n\n## Scene 2 \u2014 The Photo (15\u201325s)\n**Location:** ENV_BEDROOM\n**Characters:** Linh\n**Action:** Linh opens the photo. We see her face reflected in the phone screen \u2014 her expression crumbles. The phone trembles in her grip. We never see the full photo \u2014 only her reaction.\n\n**Dialogue:**\n> **Text on screen:** \"Anh Minh ch\u1ebft l\u00fac 6 gi\u1edd s\u00e1ng. Ng\u0103n anh \u1ea5y l\u1ea1i.\"\n\n---\n\n## Scene 3 / Closing Beat (25\u201330s)\n**Location:** ENV_BEDROOM\n**Characters:** Linh\n**Action:** Cut to bedside clock: **5:44 AM**. Sixteen minutes. Linh is already off the bed, grabbing her jacket \u2014 terrified but moving.\n\n**Cliffhanger:** One final buzz. New text: *\"\u0110\u00e3 qu\u00e1 mu\u1ed9n v\u1edbi t\u00f4i. Nh\u01b0ng ch\u01b0a mu\u1ed9n v\u1edbi em.\"* Freeze on Linh's face.\n\n---\n\n## Translation Block\n| Vietnamese | English |\n|---|---|\n| \"\u0110\u1eebng \u0111\u1ebfn \u0111\u00f3.\" | \"Don't go there.\" |\n| \"S\u1ed1 \u0111i\u1ec7n tho\u1ea1i c\u1ee7a... t\u00f4i?\" | \"This phone number \u2014 it's... mine?\" |\n| \"T\u00f4i ch\u01b0a bao gi\u1edd g\u1eedi tin n\u00e0y.\" | \"I never sent this.\" |\n| \"Anh Minh ch\u1ebft l\u00fac 6 gi\u1edd s\u00e1ng. Ng\u0103n anh \u1ea5y l\u1ea1i.\" | \"Minh dies at 6 AM. Stop him.\" |\n| \"\u0110\u00e3 qu\u00e1 mu\u1ed9n v\u1edbi t\u00f4i. Nh\u01b0ng ch\u01b0a mu\u1ed9n v\u1edbi em.\" | \"It was too late for me. But not for you.\" |\n"}, {"name": "episode-01-storyboard.md", "type": "text", "content": "# Episode 01 Storyboard\n**Total shots:** 4\n**Aspect ratio:** 9:16 (all shots)\n**Style reference:** Photorealistic cinematic; low-key moody; deep teal + cold blue palette; intimate close-ups, shallow DOF\n\n---\n\n## Shot 01 \u2014 Phone in the Dark\n**Timestamp:** 0\u20136s\n**Shot type:** Extreme close-up (insert)\n**Characters:** None \u2014 phone only\n**Location:** ENV_BEDROOM\n**Camera:** Static, phone screen fills 9:16 frame vertically; faint blue glow spills onto sheets below\n**Emotion/mood for viewer:** Dread, intrusion, wrongness \u2014 a message that should not exist\n**Dialogue playing:** None \u2014 silence except phone buzz SFX\n**Notes for image gen:** Phone screen legible: sender \"LINH (T\u00d4I)\", time \"3:17 AM\", message preview \"\u0110\u1eebng \u0111\u1ebfn \u0111\u00f3.\" Screen glow is the only light source. Bedsheets out-of-focus in lower third.\n\n---\n\n## Shot 02 \u2014 Linh Wakes\n**Timestamp:** 6\u201314s\n**Shot type:** Close-up, slightly low angle (phone-eye-view)\n**Characters:** Linh \u2014 jolting awake, grabs phone, reads; face transitions groggy \u2192 alert \u2192 frozen\n**Location:** ENV_BEDROOM\n**Camera:** Low angle from phone level, slow push up toward Linh's face as she reads; shallow DOF, background bedroom dark and blurred\n**Emotion/mood for viewer:** Confusion curdling into fear\n**Dialogue playing:** Linh whispers: \"S\u1ed1 \u0111i\u1ec7n tho\u1ea1i c\u1ee7a... t\u00f4i?\" \u2014 inner voice: \"T\u00f4i ch\u01b0a bao gi\u1edd g\u1eedi tin n\u00e0y.\"\n**Notes for image gen:** Linh: 24-year-old Vietnamese woman, jet-black shoulder-length hair disheveled from sleep, oversized grey sleep shirt, dark eyes wide. Phone screen blue glow lights her face from below \u2014 no other light. Expression must show the moment recognition turns to dread.\n\n---\n\n## Shot 03 \u2014 The Photo Opens\n**Timestamp:** 14\u201322s\n**Shot type:** Over-shoulder / screen reflection\n**Characters:** Linh \u2014 hands trembling, phone pressed close\n**Location:** ENV_BEDROOM\n**Camera:** Over Linh's right shoulder; we see her phone screen but image is intentionally obscured/blurred \u2014 only Linh's face reflected in the glass is sharp; slow zoom in on her reflection\n**Emotion/mood for viewer:** Vicarious horror \u2014 the unknown is worse than knowing\n**Dialogue playing:** On-screen text: \"Anh Minh ch\u1ebft l\u00fac 6 gi\u1edd s\u00e1ng. Ng\u0103n anh \u1ea5y l\u1ea1i.\"\n**Notes for image gen:** Critical \u2014 do NOT show the photo attachment content. Show Linh's reflection in the phone screen: mouth parting, color draining. The text message is readable at the bottom of frame. Her hands holding the phone must be in frame and visibly shaking.\n\n---\n\n## Shot 04 \u2014 The Clock and the Decision\n**Timestamp:** 22\u201330s\n**Shot type:** Insert + Medium shot\n**Characters:** Linh \u2014 rising, grabbing jacket, already moving\n**Location:** ENV_BEDROOM\n**Camera:** Start on extreme close-up of bedside digital clock reading 5:44; hard cut to medium shot of Linh pulling on jacket; final frame holds on her face as the last text buzzes\n**Emotion/mood for viewer:** Urgency, dread, desperate momentum \u2014 she is choosing to act despite the impossible\n**Dialogue playing:** Final text on phone: \"\u0110\u00e3 qu\u00e1 mu\u1ed9n v\u1edbi t\u00f4i. Nh\u01b0ng ch\u01b0a mu\u1ed9n v\u1edbi em.\"\n**Notes for image gen:** Two distinct image assets needed: (1) Digital clock 5:44 AM, deep red numerals, dark background \u2014 tight crop. (2) Linh in motion \u2014 medium shot, jacket half-on, determined expression, phone gripped. Blue-cold lighting throughout.\n\n---\n\n## Shot Sequence Summary\n| Shot | Timestamp | Type | Characters | Location |\n|------|-----------|------|-----------|---------|\n| 01 | 0\u20136s | Extreme close-up (insert) | None (phone) | ENV_BEDROOM |\n| 02 | 6\u201314s | Close-up, low angle | Linh | ENV_BEDROOM |\n| 03 | 14\u201322s | Over-shoulder / reflection | Linh | ENV_BEDROOM |\n| 04 | 22\u201330s | Insert + Medium shot | Linh | ENV_BEDROOM |\n"}, {"name": "episode-02-script.md", "type": "text", "content": "# Episode 02: S\u00e1u Gi\u1edd S\u00e1ng (Six AM)\n**Duration target:** 30 seconds\n**Primary language:** Vietnamese\n**Characters:** Linh, Minh (colleague, 32), Detective H\u00f9ng (antagonist force, 45)\n**Locations:** ENV_ALLEY, ENV_POLICE_HALLWAY\n\n---\n\n## Continuity Bridge\n- **Carries over from Ep 01:** Linh sprinting toward Minh \u2014 text said 6 AM, she has minutes\n- **Plants for Ep 03:** Linh saved Minh \u2014 but future-Linh's texts keep coming. The killer is still out there. And how did future-Linh know?\n\n---\n\n## Opening Hook (0\u20133s)\nLinh runs flat-out through a narrow alley, pre-dawn blue light, breath visible in cold air. Her phone screen glows in her hand: **5:58 AM**. Two minutes.\n\n---\n\n## Scene 1 \u2014 The Alley (3\u201315s)\n**Location:** ENV_ALLEY\n**Characters:** Linh, Minh\n**Action:** Linh rounds a corner and finds Minh standing alone under a broken streetlight, smoking. He looks up \u2014 confused, then alarmed by her expression.\n\n**Dialogue:**\n> **Linh:** \"Anh! \u0110\u1eebng \u0111\u1ed9ng v\u00e0o xe \u0111\u00f3!\"\n> **Minh:** \"Linh? Em... em l\u00e0m sao v\u1eady?\"\n> **Linh:** \"Kh\u00f4ng c\u00f3 th\u1eddi gian. Tin em \u0111i.\"\n\n---\n\n## Scene 2 \u2014 The Realization (15\u201325s)\n**Location:** ENV_ALLEY\n**Characters:** Linh, Minh\n**Action:** Linh grabs Minh's arm and yanks him back from his parked motorcycle. A beat of silence. Then \u2014 the motorcycle **explodes**. Both thrown back. Smoke and fire fill the alley.\n\n**Dialogue:**\n> **Minh:** *(shouting over ringing ears)* \"Ai l\u00e0m chuy\u1ec7n n\u00e0y?!\"\n> **Linh:** *(staring at the fire, pale)* \"T\u00f4i kh\u00f4ng bi\u1ebft. Nh\u01b0ng h\u1ecd bi\u1ebft t\u00ean anh.\"\n\n---\n\n## Scene 3 / Closing Beat (25\u201330s)\n**Location:** ENV_POLICE_HALLWAY\n**Characters:** Linh, Detective H\u00f9ng (seen from behind \u2014 imposing, unhurried)\n**Action:** Hours later. A police hallway. Linh is in a chair, wrapped in a shock blanket. A large man passes slowly \u2014 Detective H\u00f9ng \u2014 and pauses to look at her. Too long.\n\n**Cliffhanger:** Linh's phone buzzes. New text from LINH (T\u00d4I): *\"\u0110\u1eebng tin ng\u01b0\u1eddi \u0111\u00f3.\"* She looks up. H\u00f9ng is already walking away.\n\n---\n\n## Translation Block\n| Vietnamese | English |\n|---|---|\n| \"Anh! \u0110\u1eebng \u0111\u1ed9ng v\u00e0o xe \u0111\u00f3!\" | \"Hey! Don't touch that motorcycle!\" |\n| \"Linh? Em... em l\u00e0m sao v\u1eady?\" | \"Linh? What's... what's wrong with you?\" |\n| \"Kh\u00f4ng c\u00f3 th\u1eddi gian. Tin em \u0111i.\" | \"No time. Trust me.\" |\n| \"Ai l\u00e0m chuy\u1ec7n n\u00e0y?!\" | \"Who did this?!\" |\n| \"T\u00f4i kh\u00f4ng bi\u1ebft. Nh\u01b0ng h\u1ecd bi\u1ebft t\u00ean anh.\" | \"I don't know. But they knew your name.\" |\n| \"\u0110\u1eebng tin ng\u01b0\u1eddi \u0111\u00f3.\" | \"Don't trust that person.\" |\n"}, {"name": "episode-03-script.md", "type": "text", "content": "# Episode 03: Ng\u01b0\u1eddi G\u1eedi Tin (The Sender)\n**Duration target:** 30 seconds\n**Primary language:** Vietnamese\n**Characters:** Linh, Minh, Future-Linh (voice/text only)\n**Locations:** ENV_CAFE, ENV_PHONE_SCREEN\n\n---\n\n## Continuity Bridge\n- **Carries over from Ep 02:** Linh saved Minh. Future-Linh warned her not to trust someone \u2014 presumably H\u00f9ng. Linh is shaken but driven.\n- **Plants for Ep 04:** Future-Linh reveals the texts have a cost \u2014 and the timeline is already fracturing.\n\n---\n\n## Opening Hook (0\u20133s)\nExtreme close-up: Linh's hands, knuckles scraped from the blast, typing into her own phone number. She hits send. Three dots appear \u2014 then: *\"T\u00f4i \u0111ang \u1edf \u0111\u00e2y.\"* \u2014 \"I'm here.\" Her own voice, from the future, answering.\n\n---\n\n## Scene 1 \u2014 Comparing Notes (3\u201316s)\n**Location:** ENV_CAFE\n**Characters:** Linh, Minh\n**Action:** Linh and Minh sit in a corner booth, hunched over her phone. She shows him the message thread. His face cycles through disbelief to fear to grim focus.\n\n**Dialogue:**\n> **Minh:** \"Em \u0111ang n\u00f3i v\u1edbi... ch\u00ednh em trong t\u01b0\u01a1ng lai?\"\n> **Linh:** \"T\u00f4i c\u0169ng kh\u00f4ng hi\u1ec3u. Nh\u01b0ng c\u00f4 \u1ea5y bi\u1ebft tr\u01b0\u1edbc m\u1ecdi th\u1ee9.\"\n> **Minh:** \"H\u1ecfi c\u00f4 \u1ea5y \u2014 ai \u0111\u1ee9ng sau v\u1ee5 n\u00e0y.\"\n\n---\n\n## Scene 2 \u2014 The Warning (16\u201325s)\n**Location:** ENV_PHONE_SCREEN (insert shot \u2014 Linh's phone fills frame)\n**Characters:** Future-Linh (text only)\n**Action:** Linh types: *\"Ai gi\u1ebft anh Minh?\"* The reply comes fast, then stops mid-sentence \u2014 like the sender was interrupted.\n\n**Dialogue (on screen):**\n> **LINH (T\u00d4I):** \"Ng\u01b0\u1eddi em tin nh\u1ea5t. \u0110\u1eebng \u0111\u1ec3 h\u1eafn bi\u1ebft em \u0111ang\u2014\"\n> *(message cuts off \u2014 three dots appear, then disappear)*\n\n**Narration:**\n> *(Linh, inner voice)* \"C\u00f4 \u1ea5y bi\u1ebfn m\u1ea5t. V\u00e0 t\u00f4i hi\u1ec3u \u2014 m\u1ed7i l\u1ea7n t\u00f4i thay \u0111\u1ed5i t\u01b0\u01a1ng lai, c\u00f4 \u1ea5y ph\u1ea3i tr\u1ea3 gi\u00e1.\"\n\n---\n\n## Scene 3 / Closing Beat (25\u201330s)\n**Location:** ENV_CAFE\n**Characters:** Linh, Minh\n**Action:** Linh stares at the cut-off message. Minh watches her face. A beat. Then Linh's eyes go cold \u2014 she's made a decision.\n\n**Cliffhanger:** Linh locks her phone and looks directly at Minh. *\"T\u00f4i c\u1ea7n xem h\u1ed3 s\u01a1 c\u1ee7a H\u00f9ng.\"* Outside the cafe window, unseen \u2014 a figure watches them.\n\n---\n\n## Translation Block\n| Vietnamese | English |\n|---|---|\n| \"T\u00f4i \u0111ang \u1edf \u0111\u00e2y.\" | \"I'm here.\" |\n| \"Em \u0111ang n\u00f3i v\u1edbi... ch\u00ednh em trong t\u01b0\u01a1ng lai?\" | \"You're talking to... your future self?\" |\n| \"T\u00f4i c\u0169ng kh\u00f4ng hi\u1ec3u. Nh\u01b0ng c\u00f4 \u1ea5y bi\u1ebft tr\u01b0\u1edbc m\u1ecdi th\u1ee9.\" | \"I don't understand either. But she knows everything before it happens.\" |\n| \"H\u1ecfi c\u00f4 \u1ea5y \u2014 ai \u0111\u1ee9ng sau v\u1ee5 n\u00e0y.\" | \"Ask her \u2014 who's behind all this.\" |\n| \"Ai gi\u1ebft anh Minh?\" | \"Who killed Minh?\" |\n| \"Ng\u01b0\u1eddi em tin nh\u1ea5t. \u0110\u1eebng \u0111\u1ec3 h\u1eafn bi\u1ebft em \u0111ang\u2014\" | \"The person you trust most. Don't let him know you're\u2014\" |\n| \"C\u00f4 \u1ea5y bi\u1ebfn m\u1ea5t. V\u00e0 t\u00f4i hi\u1ec3u \u2014 m\u1ed7i l\u1ea7n t\u00f4i thay \u0111\u1ed5i t\u01b0\u01a1ng lai, c\u00f4 \u1ea5y ph\u1ea3i tr\u1ea3 gi\u00e1.\" | \"She disappeared. And I understood \u2014 every time I change the future, she pays the price.\" |\n| \"T\u00f4i c\u1ea7n xem h\u1ed3 s\u01a1 c\u1ee7a H\u00f9ng.\" | \"I need to see H\u00f9ng's files.\" |\n"}], "grading": {"eval_id": 2, "run_type": "with_skill", "expectations": [{"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is in Vietnamese, e.g. '\u0110\u1eebng \u0111\u1ebfn \u0111\u00f3.', 'S\u1ed1 \u0111i\u1ec7n tho\u1ea1i c\u1ee7a... t\u00f4i?', 'Anh! \u0110\u1eebng \u0111\u1ed9ng v\u00e0o xe \u0111\u00f3!'"}, {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"}, {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: '\u0110\u00e3 qu\u00e1 mu\u1ed9n v\u1edbi t\u00f4i. Nh\u01b0ng ch\u01b0a mu\u1ed9n v\u1edbi em.'; Ep02: text '\u0110\u1eebng tin ng\u01b0\u1eddi \u0111\u00f3.' as H\u00f9ng walks away; Ep03: a figure watches through cafe window"}, {"text": "Scripts include continuity notes linking episodes", "passed": true, "evidence": "Each script has a 'Continuity Bridge' section with 'Carries over from' and 'Plants for' fields"}, {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": true, "evidence": "Storyboard header: 'Total shots: 4'; Shot Sequence Summary table shows Shot 01 through Shot 04"}, {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot timestamps: 0\u20136s, 6\u201314s, 14\u201322s, 22\u201330s \u2014 total exactly 30 seconds"}, {"text": "Storyboard references 9:16 vertical format", "passed": true, "evidence": "Storyboard header: 'Aspect ratio: 9:16 (all shots)'; Shot 01 notes: 'phone screen fills 9:16 frame vertically'"}, {"text": "Scripts include translation block or language notes", "passed": true, "evidence": "Each script has a 'Translation Block' table mapping Vietnamese dialogue to English"}]}}, {"id": "eval-2-scripts-storyboard-without_skill", "prompt": "Write the scripts for episodes 1, 2, and 3 of my drama. The story: a young detective starts receiving text messages from a future version of herself warning her about a murder that hasn't happened yet. Each episode is 30 seconds, Vietnamese language, emotional and suspenseful. I need the scripts plus the storyboard for episode 1.", "eval_id": 2, "outputs": [{"name": "episode-01-script.md", "type": "text", "content": "# T\u1eacP 1 - \"TIN NH\u1eaeN \u0110\u1ea6U TI\u00caN\"\n**Th\u1ec3 lo\u1ea1i:** T\u00e2m l\u00fd h\u00ecnh s\u1ef1 | **Th\u1eddi l\u01b0\u1ee3ng:** 30 gi\u00e2y\n\n## NH\u00c2N V\u1eacT\n- **LINH** \u2013 Th\u00e1m t\u1eed tr\u1ebb, 27 tu\u1ed5i, th\u00f4ng minh, c\u1ee9ng r\u1eafn\n\n## K\u1ecaCH B\u1ea2N\n\n[C\u1ea2NH: C\u0103n ph\u00f2ng l\u00e0m vi\u1ec7c t\u1ed1i. Linh \u0111ang g\u00f5 b\u00e1o c\u00e1o. 23:47 gi\u1edd \u0111\u00eam.]\n\nNARRATION (V.O.):\nT\u00f4i \u0111\u00e3 quen v\u1edbi c\u00e1i ch\u1ebft. Nh\u01b0ng ch\u01b0a bao gi\u1edd... c\u00e1i ch\u1ebft l\u1ea1i g\u00f5 c\u1eeda tr\u01b0\u1edbc.\n\n[\u0110i\u1ec7n tho\u1ea1i rung. M\u00e0n h\u00ecnh s\u00e1ng l\u00ean. M\u1ed9t s\u1ed1 l\u1ea1.]\n\nTIN NH\u1eaeN (hi\u1ec7n tr\u00ean m\u00e0n h\u00ecnh):\n\"Linh. \u0110\u00e2y l\u00e0 ch\u00ednh m\u00e0y. Ng\u00e0y 3 th\u00e1ng 4 \u2013 c\u00f3 ng\u01b0\u1eddi ch\u1ebft. M\u00e0y l\u00e0 ng\u01b0\u1eddi duy nh\u1ea5t c\u00f3 th\u1ec3 ng\u0103n l\u1ea1i.\"\n\n[Linh nh\u00ecn ch\u1eb1m ch\u1eb1m v\u00e0o m\u00e0n h\u00ecnh. B\u00e0n tay c\u00f4 run nh\u1eb9.]\n\nLINH (th\u00ec th\u1ea7m):\nAi... ai \u0111ang nh\u1eafn tin cho tao?\n\n[C\u00f4 g\u00f5 tr\u1ea3 l\u1eddi: \"Ai \u0111\u00f3 \u0111ang \u0111\u00f9a \u00e0?\" L\u1eadp t\u1ee9c m\u1ed9t tin nh\u1eafn m\u1edbi b\u1eadt ra:]\n\nTIN NH\u1eaeN:\n\"Kh\u00f4ng. V\u00e0 m\u00e0y bi\u1ebft tao kh\u00f4ng n\u00f3i d\u1ed1i... v\u00ec m\u00e0y c\u0169ng kh\u00f4ng bao gi\u1edd n\u00f3i d\u1ed1i.\"\n\n[Linh \u0111\u00f3ng b\u0103ng. M\u00e0n h\u00ecnh t\u1eaft. B\u00f3ng t\u1ed1i bao tr\u00f9m.]\n\n[FADE TO BLACK \u2014 ch\u1eef hi\u1ec7n l\u00ean: \"C\u00f2n 6 ng\u00e0y.\"]\n"}, {"name": "episode-01-storyboard.md", "type": "text", "content": "# STORYBOARD - T\u1eacP 1: \"TIN NH\u1eaeN \u0110\u1ea6U TI\u00caN\"\n\n## SHOT 1 \u2014 Thi\u1ebft l\u1eadp b\u1ed1i c\u1ea3nh\n- **G\u00f3c quay:** Wide shot, t\u1eeb tr\u00ean cao nh\u00ecn xu\u1ed1ng\n- **C\u1ea3nh:** C\u0103n ph\u00f2ng t\u1ed1i, b\u00e0n l\u00e0m vi\u1ec7c l\u1ed9n x\u1ed9n, m\u00e0n h\u00ecnh m\u00e1y t\u00ednh ph\u00e1t s\u00e1ng\n- **H\u00e0nh \u0111\u1ed9ng:** Hai b\u00e0n tay g\u00f5 b\u00e0n ph\u00edm nhanh. \u0110\u1ed3ng h\u1ed3 g\u00f3c m\u00e0n h\u00ecnh: 23:47\n- **\u00c2m thanh:** Ti\u1ebfng g\u00f5 ph\u00edm, nh\u1ea1c piano nh\u1eb9 b\u1eaft \u0111\u1ea7u\n- **Th\u1eddi l\u01b0\u1ee3ng:** 3 gi\u00e2y\n\n## SHOT 2 \u2014 Gi\u1ecdng n\u1ed9i t\u00e2m\n- **G\u00f3c quay:** Close-up khu\u00f4n m\u1eb7t Linh, \u00e1nh s\u00e1ng xanh t\u1eeb m\u00e0n h\u00ecnh\n- **H\u00e0nh \u0111\u1ed9ng:** Linh nh\u00ecn th\u1eb3ng v\u00e0o m\u00e0n h\u00ecnh m\u00e1y t\u00ednh, v\u1ebb m\u1eb7t t\u1eadp trung, m\u1ec7t m\u1ecfi\n- **Narration (V.O.):** \"T\u00f4i \u0111\u00e3 quen v\u1edbi c\u00e1i ch\u1ebft. Nh\u01b0ng ch\u01b0a bao gi\u1edd... c\u00e1i ch\u1ebft l\u1ea1i g\u00f5 c\u1eeda tr\u01b0\u1edbc.\"\n- **\u00c2m thanh:** Nh\u1ea1c piano, ti\u1ebfng th\u1edf nh\u1eb9\n- **Th\u1eddi l\u01b0\u1ee3ng:** 5 gi\u00e2y\n\n## SHOT 3 \u2014 Tin nh\u1eafn xu\u1ea5t hi\u1ec7n\n- **G\u00f3c quay:** Extreme close-up m\u00e0n h\u00ecnh \u0111i\u1ec7n tho\u1ea1i\n- **H\u00e0nh \u0111\u1ed9ng:** \u0110i\u1ec7n tho\u1ea1i rung tr\u00ean b\u00e0n. M\u00e0n h\u00ecnh s\u00e1ng l\u00ean. S\u1ed1 l\u1ea1. Tin nh\u1eafn hi\u1ec7n ra t\u1eebng ch\u1eef\n- **V\u0103n b\u1ea3n on-screen:** \"Linh. \u0110\u00e2y l\u00e0 ch\u00ednh m\u00e0y. Ng\u00e0y 3 th\u00e1ng 4 \u2013 c\u00f3 ng\u01b0\u1eddi ch\u1ebft...\"\n- **\u00c2m thanh:** Ti\u1ebfng rung \u0111i\u1ec7n tho\u1ea1i, nh\u1ea1c c\u0103ng l\u00ean\n- **Th\u1eddi l\u01b0\u1ee3ng:** 6 gi\u00e2y\n\n## SHOT 4 \u2014 Ph\u1ea3n \u1ee9ng c\u1ee7a Linh\n- **G\u00f3c quay:** Medium shot, Linh nh\u00ecn xu\u1ed1ng \u0111i\u1ec7n tho\u1ea1i\n- **H\u00e0nh \u0111\u1ed9ng:** Tay c\u00f4 ch\u1eadm r\u00e3i nh\u1ea5c \u0111i\u1ec7n tho\u1ea1i l\u00ean. Ng\u00f3n tay run run. M\u1eaft m\u1edf to.\n- **\u00c2m thanh:** Nh\u1ea1c d\u1eebng \u0111\u1ed9t ng\u1ed9t \u2014 im l\u1eb7ng ho\u00e0n to\u00e0n 1 gi\u00e2y\n- **Th\u1eddi l\u01b0\u1ee3ng:** 4 gi\u00e2y\n\n## SHOT 5 \u2014 C\u00f4 g\u00f5 tr\u1ea3 l\u1eddi\n- **G\u00f3c quay:** Over-the-shoulder, nh\u00ecn v\u00e0o m\u00e0n h\u00ecnh \u0111i\u1ec7n tho\u1ea1i\n- **H\u00e0nh \u0111\u1ed9ng:** Linh g\u00f5: \"Ai \u0111\u00f3 \u0111ang \u0111\u00f9a \u00e0?\" \u2014 ng\u00f3n tay do d\u1ef1 tr\u01b0\u1edbc khi nh\u1ea5n g\u1eedi\n- **LINH (th\u00ec th\u1ea7m):** \"Ai... ai \u0111ang nh\u1eafn tin cho tao?\"\n- **\u00c2m thanh:** Ti\u1ebfng g\u00f5 ph\u00edm \u0111i\u1ec7n tho\u1ea1i\n- **Th\u1eddi l\u01b0\u1ee3ng:** 5 gi\u00e2y\n\n## SHOT 6 \u2014 Tin nh\u1eafn \u0111\u00e1p l\u1ea1i\n- **G\u00f3c quay:** Extreme close-up m\u00e0n h\u00ecnh \u2014 tin nh\u1eafn hi\u1ec7n ra\n- **V\u0103n b\u1ea3n on-screen:** \"Kh\u00f4ng. V\u00e0 m\u00e0y bi\u1ebft tao kh\u00f4ng n\u00f3i d\u1ed1i... v\u00ec m\u00e0y c\u0169ng kh\u00f4ng bao gi\u1edd n\u00f3i d\u1ed1i.\"\n- **H\u00e0nh \u0111\u1ed9ng:** Tin nh\u1eafn hi\u1ec7n ra ch\u1eadm, t\u1eebng ch\u1eef m\u1ed9t\n- **\u00c2m thanh:** M\u1ed9t n\u1ed1t nh\u1ea1c tr\u1ea7m, n\u1eb7ng n\u1ec1\n- **Th\u1eddi l\u01b0\u1ee3ng:** 5 gi\u00e2y\n\n## SHOT 7 \u2014 \u0110\u00f3ng b\u0103ng / Cliffhanger\n- **G\u00f3c quay:** Wide shot \u2014 Linh ng\u1ed3i b\u1ea5t \u0111\u1ed9ng trong b\u00f3ng t\u1ed1i\n- **H\u00e0nh \u0111\u1ed9ng:** M\u00e0n h\u00ecnh \u0111i\u1ec7n tho\u1ea1i t\u1eaft. B\u00f3ng t\u1ed1i nu\u1ed1t ch\u1eedng c\u00f4. Ch\u1ec9 c\u00f2n b\u00f3ng silhouette.\n- **\u00c2m thanh:** Im l\u1eb7ng tuy\u1ec7t \u0111\u1ed1i, r\u1ed3i m\u1ed9t ti\u1ebfng th\u1edf d\u00e0i\n- **Th\u1eddi l\u01b0\u1ee3ng:** 2 gi\u00e2y\n\n## SHOT 8 \u2014 Title card\n- **G\u00f3c quay:** Full black screen\n- **V\u0103n b\u1ea3n:** \"C\u00f2n 6 ng\u00e0y.\" (ch\u1eef tr\u1eafng, xu\u1ea5t hi\u1ec7n ch\u1eadm t\u1eebng ch\u1eef)\n- **\u00c2m thanh:** M\u1ed9t ti\u1ebfng \"ping\" \u0111i\u1ec7n tho\u1ea1i \u0111\u01a1n \u0111\u1ed9c\n- **Th\u1eddi l\u01b0\u1ee3ng:** 2 gi\u00e2y\n\n---\n\n**T\u1ed5ng th\u1eddi l\u01b0\u1ee3ng:** ~32 gi\u00e2y\n**Tone h\u00ecnh \u1ea3nh:** Xanh l\u1ea1nh, t\u1ed1i, t\u01b0\u01a1ng ph\u1ea3n cao\n**Nh\u1ea1c:** Piano solo \u2014 b\u1eaft \u0111\u1ea7u nh\u1eb9, crescendo \u0111\u1ebfn shot 3, im l\u1eb7ng \u0111\u1ed9t ng\u1ed9t \u1edf shot 4\n"}, {"name": "episode-02-script.md", "type": "text", "content": "# T\u1eacP 2 - \"D\u1ea4U V\u00c2N TAY T\u1eea T\u01af\u01a0NG LAI\"\n**Th\u1ec3 lo\u1ea1i:** T\u00e2m l\u00fd h\u00ecnh s\u1ef1 | **Th\u1eddi l\u01b0\u1ee3ng:** 30 gi\u00e2y\n\n## K\u1ecaCH B\u1ea2N\n\n[C\u1ea2NH: S\u00e1ng h\u00f4m sau. \u0110\u1ed3n c\u1ea3nh s\u00e1t. Linh ng\u1ed3i nh\u00ecn \u0111i\u1ec7n tho\u1ea1i, v\u1ebb m\u1eb7t \u0111\u1ea7y ng\u1edd v\u1ef1c.]\n\nLINH (V.O.):\nT\u00f4i \u0111\u00e3 th\u1eed trace s\u1ed1 \u0111\u00f3. Kh\u00f4ng t\u1ed3n t\u1ea1i. Kh\u00f4ng c\u00f3 trong b\u1ea5t k\u1ef3 h\u1ec7 th\u1ed1ng n\u00e0o.\n\n[M\u1ed9t tin nh\u1eafn m\u1edbi \u0111\u1ebfn:]\n\nTIN NH\u1eaeN:\n\"N\u1ea1n nh\u00e2n t\u00ean Minh. Anh ta ch\u1ebft t\u1ea1i b\u1ebfn c\u1ea3ng s\u1ed1 7. M\u00e0y s\u1ebd t\u00ecm th\u1ea5y h\u1eafn \u2014 nh\u01b0ng \u0111\u00e3 qu\u00e1 mu\u1ed9n n\u1ebfu m\u00e0y kh\u00f4ng tin tao ngay b\u00e2y gi\u1edd.\"\n\n[Linh \u0111\u1ee9ng d\u1eady, x\u1ed1c \u00e1o kho\u00e1c.]\n\n\u0110\u1ed2NG NGHI\u1ec6P (g\u1ecdi v\u1edbi):\nLinh! M\u00e0y \u0111i \u0111\u00e2u v\u1eady?\n\nLINH:\nKi\u1ec3m tra m\u1ed9t manh m\u1ed1i.\n\n[C\u00f4 b\u01b0\u1edbc ra. \u0110i\u1ec7n tho\u1ea1i rung l\u1ea7n n\u1eefa.]\n\nTIN NH\u1eaeN:\n\"V\u00e0 Linh \u2014 \u0111\u1eebng \u0111i m\u1ed9t m\u00ecnh. L\u1ea7n tr\u01b0\u1edbc m\u00e0y \u0111\u00e3 \u0111i m\u1ed9t m\u00ecnh... v\u00e0 m\u00e0y \u0111\u00e3 tr\u1ea3 gi\u00e1.\"\n\n[Linh d\u1eebng b\u01b0\u1edbc. Tay n\u1eafm ch\u1eb7t \u0111i\u1ec7n tho\u1ea1i.]\n\n[FADE TO BLACK \u2014 ch\u1eef hi\u1ec7n l\u00ean: \"C\u00f2n 5 ng\u00e0y.\"]\n"}, {"name": "episode-03-script.md", "type": "text", "content": "# T\u1eacP 3 - \"K\u1eba PH\u1ea2I CH\u1ebeT\"\n**Th\u1ec3 lo\u1ea1i:** T\u00e2m l\u00fd h\u00ecnh s\u1ef1 | **Th\u1eddi l\u01b0\u1ee3ng:** 30 gi\u00e2y\n\n## K\u1ecaCH B\u1ea2N\n\n[C\u1ea2NH: B\u1ebfn c\u1ea3ng s\u1ed1 7. \u0110\u00eam. M\u01b0a. Linh \u0111\u1ee9ng d\u01b0\u1edbi \u00e1nh \u0111\u00e8n v\u00e0ng nh\u1ee3t, tay c\u1ea7m \u0111\u00e8n pin.]\n\nLINH (V.O.):\nT\u00f4i \u0111\u1ebfn \u0111\u00e2y \u0111\u1ec3 ch\u1ee9ng minh c\u00f4 \u1ea5y \u2014 t\u00f4i \u2014 \u0111ang n\u00f3i d\u1ed1i. Nh\u01b0ng th\u1ee9 t\u00f4i t\u00ecm th\u1ea5y...\n\n[\u00c1nh \u0111\u00e8n pin qu\u00e9t qua. M\u1ed9t v\u1ebft m\u00e1u t\u01b0\u01a1i tr\u00ean s\u00e0n b\u00ea t\u00f4ng. Ch\u01b0a kh\u00f4.]\n\nLINH (th\u00ec th\u1ea7m, gi\u1ecdng run):\nKh\u00f4ng... ch\u01b0a x\u1ea3y ra m\u00e0...\n\n[\u0110i\u1ec7n tho\u1ea1i rung. Tin nh\u1eafn m\u1edbi:]\n\nTIN NH\u1eaeN:\n\"M\u00e0y \u0111\u1ebfn tr\u1ec5 4 ti\u1ebfng. H\u1eafn v\u1eabn c\u00f2n s\u1ed1ng \u2014 nh\u01b0ng kh\u00f4ng l\u00e2u n\u1eefa. K\u1ebb gi\u1ebft ng\u01b0\u1eddi \u0111ang \u1edf ngay sau l\u01b0ng m\u00e0y.\"\n\n[Linh quay ph\u1eaft l\u1ea1i. B\u00f3ng t\u1ed1i. Ti\u1ebfng b\u01b0\u1edbc ch\u00e2n.]\n\nLINH (h\u00e9t):\nAi \u0111\u00f3?!\n\n[M\u1ed9t b\u00e0n tay ch\u1ee5p l\u1ea5y vai c\u00f4 t\u1eeb ph\u00eda sau. Ti\u1ebfng c\u00f4 h\u00e9t vang. M\u00e0n h\u00ecnh \u0111en.]\n\n[FADE TO BLACK \u2014 ch\u1eef hi\u1ec7n l\u00ean: \"C\u00f2n 4 ng\u00e0y.\"]\n"}], "grading": {"eval_id": 2, "run_type": "without_skill", "expectations": [{"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is Vietnamese, e.g. 'T\u00f4i \u0111\u00e3 quen v\u1edbi c\u00e1i ch\u1ebft.', 'Ai... ai \u0111ang nh\u1eafn tin cho tao?'"}, {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"}, {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: 'FADE TO BLACK \u2014 C\u00f2n 6 ng\u00e0y.'; Ep02: Linh freezes 'C\u00f2n 5 ng\u00e0y.'; Ep03: hand grabs Linh from behind"}, {"text": "Scripts include continuity notes linking episodes", "passed": false, "evidence": "No continuity bridge sections present in any script; episodes are self-contained with countdown title cards only"}, {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": false, "evidence": "Storyboard has 8 shots (SHOT 1 through SHOT 8), explicitly labeled \u2014 exceeds the 3-5 shot range for 30s episodes"}, {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot durations: 3+5+6+4+5+5+2+2 = 32 seconds, under 35s limit"}, {"text": "Storyboard references 9:16 vertical format", "passed": false, "evidence": "No mention of 9:16 aspect ratio anywhere in the storyboard"}, {"text": "Scripts include translation block or language notes", "passed": false, "evidence": "No translation block or language notes in any script; Vietnamese text used without English translations"}]}}, {"id": "eval-3-prompts-only-with_skill", "prompt": "I need all the AI prompts to produce episode 6 of my series. Character 'Lin' is a 26-year-old Chinese woman, sleek black hair, sharp eyes, red qipao. Character 'David' is a 35-year-old man, grey suit, cold expression. Style: cinematic dark, deep red and black palette, dramatic lighting. Episode 6 midpoint reveal. 3 shots. Generate: Nano Banana images, Veo 3.1 video, Minimax voice, Suno music, FFmpeg merge.", "eval_id": 3, "outputs": [{"name": "episode-06-prompts.md", "type": "text", "content": "# Episode 06 Prompts \u2014 Midpoint Reveal\n**Series:** [AI Drama Series]\n**Episode:** 06 \u2014 \"The Weight of Years\"\n**Style:** Cinematic dark, deep red and black palette, dramatic lighting\n**Format:** 9:16 vertical, 1080p\n**Shot plan:** 3 shots \u00d7 8s each = 24s (+ 6s music fade out = ~30s)\n**Location:** Rooftop at night, rain\n\n---\n\n## SHOT PLAN SUMMARY\n\n| Shot | Type | Duration | Description |\n|------|------|----------|-------------|\n| 01 | Wide establishing | 8s | Rooftop at night \u2014 Lin and David face each other in rain |\n| 02 | Extreme close-up | 8s | Lin's face \u2014 the moment of realization |\n| 03 | Wide trailing | 8s | Lin walks away, David left standing alone in rain |\n\n---\n\n# 5A \u2014 NANO BANANA 2: CHARACTER REFERENCE IMAGES\n\n> Generate these once and save the image URL + seed to production-bible.md.\n> These reference images are passed as inputs to ALL subsequent scene images.\n\n---\n\n## 5A-1 \u2014 Lin (Character Reference)\n\n**Model:** `fal-ai/nano-banana-2` (text-to-image endpoint)\n\n**Prompt:**\n```\n26-year-old Chinese woman, sleek straight black hair falling to collarbone,\nsharp almond-shaped dark eyes, defined cheekbones, composed and intelligent expression,\nwearing a deep red qipao with traditional gold trim, form-fitting,\nreference sheet pose: facing camera at slight 3/4 angle, neutral expression showing\nfull face clearly, standing, simple dark neutral background,\nlow-key dramatic side lighting with deep red accent, cinematic dark atmosphere,\nultra-detailed, sharp focus, character reference sheet\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nResolution: 1K\nNumber of images: 1\nSeed: 740612   \u2190 record in production-bible.md\nOutput format: PNG\n```\n\n**After generation:** Save URL as `[LIN_REF_URL]` in production-bible.md. Use in every shot containing Lin.\n\n---\n\n## 5A-2 \u2014 David (Character Reference)\n\n**Model:** `fal-ai/nano-banana-2` (text-to-image endpoint)\n\n**Prompt:**\n```\n35-year-old man, dark hair neatly combed back, cold steel-grey eyes, sharp jawline,\nthin lips held in a controlled emotionless line, slight weathering around the eyes,\nwearing a charcoal grey suit, white shirt, no tie, collar slightly open \u2014 signs of a long night,\nreference sheet pose: facing camera at slight 3/4 angle, neutral expression showing\nfull face clearly, standing, simple dark neutral background,\nlow-key dramatic top lighting casting shadow under brow, cinematic dark atmosphere,\nultra-detailed, sharp focus, character reference sheet\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nResolution: 1K\nNumber of images: 1\nSeed: 293847   \u2190 record in production-bible.md\nOutput format: PNG\n```\n\n**After generation:** Save URL as `[DAVID_REF_URL]` in production-bible.md. Use in every shot containing David.\n\n---\n\n# 5B \u2014 NANO BANANA 2: PER-SHOT SCENE IMAGES\n\n> Use image editing endpoint for all shots (characters present).\n> Pass [LIN_REF_URL] and/or [DAVID_REF_URL] as image inputs.\n\n---\n\n## 5B \u2014 Shot 01: Opening Wide Rooftop\n\n**Model:** `fal-ai/nano-banana-2` (image editing endpoint)\n\n**Prompt:**\n```\nLin and David standing apart on a rain-slicked rooftop at night, facing each other\nacross a gap of several meters, tension filling the air between them,\nLin in red qipao soaked at shoulders, arms at sides, rigid posture \u2014 controlled fury,\nDavid in grey suit, hands at sides, face unreadable and cold,\nrooftop environment: concrete ledge with city lights glowing deep red and amber far below,\nlow fog, heavy rain falling vertically catching the red neon glow from surrounding buildings,\nwide establishing shot, low camera angle slightly below eye level,\ndeep red and black color palette, dramatic high-contrast lighting from below and behind,\nmoody dread and inevitability, cinematic dark atmosphere, 9:16 vertical frame\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nResolution: 1K\nImage inputs: [LIN_REF_URL], [DAVID_REF_URL]\nSeed: 881423\nOutput format: JPEG\n```\n\n**Save output URL as:** `[SHOT01_IMG_URL]`\n\n---\n\n## 5B \u2014 Shot 02: Lin Close-Up \u2014 Realization\n\n**Model:** `fal-ai/nano-banana-2` (image editing endpoint)\n\n**Prompt:**\n```\nLin, extreme close-up on face, the precise moment of horrified realization,\neyes wide and glassy \u2014 pupils slightly dilated, jaw tight and slightly dropped,\nlips parted as if the breath has left her body, brows drawn in \u2014 not yet tears, pure shock,\nraindrops on her forehead and cheeks, a strand of wet black hair across her temple,\nred qipao collar at frame bottom, background soft bokeh of dark rooftop and red neon,\nextreme close-up shot, shallow depth of field, camera at eye level,\ndeep red and black palette, single dramatic light source from below left casting sharp shadows,\nemotional devastation, cinematic dark atmosphere, 9:16 vertical frame\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nResolution: 1K\nImage inputs: [LIN_REF_URL]\nSeed: 556901\nOutput format: JPEG\n```\n\n**Save output URL as:** `[SHOT02_IMG_URL]`\n\n---\n\n## 5B \u2014 Shot 03: Lin Walks Away \u2014 David Alone in Rain\n\n**Model:** `fal-ai/nano-banana-2` (image editing endpoint)\n\n**Prompt:**\n```\nLin walking away from David toward the rooftop exit door, back to camera,\nred qipao visible against dark concrete, posture straight and decisive \u2014 not broken, resolved,\nDavid standing alone behind her, grey suit darkened by rain, one hand slightly raised\nthen falling to his side \u2014 a man who has lost something he cannot name,\nrooftop environment at night, heavy rain, city red-amber glow from far below,\nwide shot, camera slightly elevated looking down at both figures,\nLin in foreground moving away, David receding in background,\ndeep red and black palette, rain catching neon light, shadow and distance,\nemotional finality, cinematic dark atmosphere, 9:16 vertical frame\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nResolution: 1K\nImage inputs: [LIN_REF_URL], [DAVID_REF_URL]\nSeed: 334782\nOutput format: JPEG\n```\n\n**Save output URL as:** `[SHOT03_IMG_URL]`\n\n---\n\n# 5C \u2014 VEO 3.1: IMAGE-TO-VIDEO\n\n**Model:** `fal-ai/veo3/image-to-video`\n\n---\n\n## 5C \u2014 Shot 01 Video\n\n**Input image:** `[SHOT01_IMG_URL]` (must be 720p+)\n\n**Prompt:**\n```\nSlow cinematic push forward, rain falling heavily catching red neon light,\nboth figures perfectly still as tension builds, distant city lights shimmer below,\nfog curling across rooftop, charged stillness before the storm breaks\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nDuration: 8s\nResolution: 1080p\nGenerate audio: false\nNegative prompt: blurry, low quality, jump cut, unnatural motion, shaky cam\n```\n\n**Save output as:** `shot01.mp4`\n\n---\n\n## 5C \u2014 Shot 02 Video\n\n**Input image:** `[SHOT02_IMG_URL]` (must be 720p+)\n\n**Prompt:**\n```\nSubtle facial micro-expressions shifting \u2014 shock deepening to understanding to grief,\neyes glassing over, lips trembling almost imperceptibly, rain on skin,\nslow gentle push in toward her eyes, soft focus depth, charged silence\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nDuration: 8s\nResolution: 1080p\nGenerate audio: false\nNegative prompt: blurry, low quality, jump cut, unnatural motion, over-emoting\n```\n\n**Save output as:** `shot02.mp4`\n\n---\n\n## 5C \u2014 Shot 03 Video\n\n**Input image:** `[SHOT03_IMG_URL]` (must be 720p+)\n\n**Prompt:**\n```\nLin walks steadily away, red qipao shifting with each step, David's hand rises slightly\nthen drops \u2014 a defeated gesture, camera holds wide as distance grows between them,\nrain intensifies, red neon reflects in rooftop puddles, David does not follow\n```\n\n**Settings:**\n```\nAspect ratio: 9:16\nDuration: 8s\nResolution: 1080p\nGenerate audio: false\nNegative prompt: blurry, low quality, jump cut, unnatural motion, stumbling\n```\n\n**Save output as:** `shot03.mp4`\n\n---\n\n# 5D \u2014 MINIMAX SPEECH-02 HD: VOICE SYNTHESIS\n\n**Model:** `fal-ai/minimax/speech-02-hd`\n\n---\n\n## Lin \u2014 Line 1 (Confrontation)\n\n```\nVoice ID: [LIN_VOICE_ID from production-bible.md]\nLanguage: en\n\nText:\n\"You used my family.<#1.0#> All of it \u2014 the debt, the move, my father's business \u2014\n<#0.8#> that was you.<#1.5#> Every single year.\"\n\nSettings:\n- Emotion: angry\n- Speed: 0.9\n- Pitch: 0\n- Volume: 1\n```\n\n**Notes:** Controlled pace lets the accusation land one beat at a time. The 1.5s pause after \"that was you\" overlays Shot 02 (close-up realization).\n\n---\n\n## David \u2014 Line 1 (Confession)\n\n```\nVoice ID: [DAVID_VOICE_ID from production-bible.md]\nLanguage: en\n\nText:\n\"I needed your loyalty.<#1.2#> I made sure you had nowhere else to go.\"\n\nSettings:\n- Emotion: neutral\n- Speed: 0.85\n- Pitch: -2\n- Volume: 1\n```\n\n**Notes:** Emotionless delivery is more chilling than remorse. Cold and factual.\n\n---\n\n## Lin \u2014 Line 2 (Exit \u2014 Shot 03)\n\n```\nVoice ID: [LIN_VOICE_ID from production-bible.md]\nLanguage: en\n\nText:\n\"Then we're done.<#2.0#>\"\n\nSettings:\n- Emotion: sad\n- Speed: 0.75\n- Pitch: 0\n- Volume: 1\n```\n\n**Notes:** Three words. The 2.0s trailing silence carries Shot 03 as she walks away.\n\n**Export all three lines mixed in order:** David Line 1 \u2192 Lin Line 1 \u2192 Lin Line 2\n**Export as:** `voice_ep06.mp3`\n\n---\n\n# 5E \u2014 SUNO: MUSIC\n\n**Duration:** 30 seconds\n\n```\nGenre: cinematic dramatic orchestral\nMood: devastating, inevitable, quietly shattered\nTempo: slow, 58 BPM, 4/4\nKey instruments: solo cello carrying main theme, sparse piano on off-beats,\n                 low sustained strings underneath, distant rain texture in mix,\n                 single muted heartbeat percussion pulse every 4 bars\nDuration: 30 seconds\nStructure: opens in near-silence with solo cello, strings enter at 10s,\n           piano swells at 18s building toward emotional peak at 22s\n           matching Lin's walk away, fades to near-silence by 28s,\n           last two seconds silent rain texture only\nAvoid: no upbeat rhythm, no major key resolution, no brass fanfare,\n       no vocals, no percussion fills, no hopeful cadence at end\n```\n\n**Export as:** `music_ep06.mp3`\n\n---\n\n# 5F \u2014 FFMPEG: MERGE COMMAND\n\n## File Checklist\n\n```\nVideo clips (from Veo 3.1):\n  - shot01.mp4   (8s, 1080x1920)\n  - shot02.mp4   (8s, 1080x1920)\n  - shot03.mp4   (8s, 1080x1920)\n\nAudio:\n  - voice_ep06.mp3   (from Minimax \u2014 all lines mixed in order)\n  - music_ep06.mp3   (from Suno \u2014 30s)\n\nOutput: ep06_[series-slug]_final.mp4\n```\n\n## FFmpeg Command\n\n```bash\nffmpeg \\\n  -i shot01.mp4 -i shot02.mp4 -i shot03.mp4 \\\n  -i voice_ep06.mp3 \\\n  -i music_ep06.mp3 \\\n  -filter_complex \"\n    [0:v][1:v][2:v]concat=n=3:v=1:a=0[video];\n    [3:a]volume=1.0[voice];\n    [4:a]volume=0.22[music];\n    [voice][music]amix=inputs=2:duration=first[audio]\n  \" \\\n  -map \"[video]\" -map \"[audio]\" \\\n  -c:v libx264 -c:a aac \\\n  -vf \"scale=1080:1920,setsar=1\" \\\n  -r 30 -shortest \\\n  ep06_series-slug_final.mp4\n```\n\n## Adjustments for this episode\n- Music at `0.22` (above default 0.20) \u2014 Shot 03 has no dialogue; music carries emotional weight alone\n- Total video: 24s; Suno track 30s \u2014 `-shortest` trims to 24s\n- Optional crossfade between shots:\n  ```\n  [0:v][1:v]xfade=transition=fade:duration=0.3:offset=7.7[v01];\n  [v01][2:v]xfade=transition=fade:duration=0.3:offset=15.4[video];\n  ```\n\n---\n\n## Production Checklist \u2014 Episode 06\n\n- [ ] 5A-1 Lin reference image generated \u2014 seed and URL saved to production-bible.md\n- [ ] 5A-2 David reference image generated \u2014 seed and URL saved to production-bible.md\n- [ ] 5B Shot 01 scene image approved\n- [ ] 5B Shot 02 scene image approved\n- [ ] 5B Shot 03 scene image approved\n- [ ] 5C Shot 01 video (shot01.mp4) approved\n- [ ] 5C Shot 02 video (shot02.mp4) approved\n- [ ] 5C Shot 03 video (shot03.mp4) approved\n- [ ] 5D voice_ep06.mp3 generated and timed\n- [ ] 5E music_ep06.mp3 generated\n- [ ] 5F FFmpeg merge executed \u2014 ep06_series-slug_final.mp4 reviewed\n- [ ] Continuity check: cliffhanger from Ep 05 addressed, Ep 07 setup confirmed\n"}], "grading": {"eval_id": 3, "run_type": "with_skill", "expectations": [{"text": "Includes a character reference image generation step (5A) before scene images", "passed": true, "evidence": "Section '5A \u2014 NANO BANANA 2: CHARACTER REFERENCE IMAGES' appears before '5B \u2014 NANO BANANA 2: PER-SHOT SCENE IMAGES'"}, {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "Both 5A and 5B sections specify 'Model: fal-ai/nano-banana-2'"}, {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section 5C header: 'Model: fal-ai/veo3/image-to-video'"}, {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section 5D header: 'Model: fal-ai/minimax/speech-02-hd'"}, {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": true, "evidence": "5A-1: 'Aspect ratio: 9:16'; 5A-2: 'Aspect ratio: 9:16'; 5B Shot 01, 02, 03 all: 'Aspect ratio: 9:16'"}, {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": true, "evidence": "All three Veo clips use 'Duration: 8s'"}, {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": true, "evidence": "Lin Line 1: 'Emotion: angry'; David Line 1: 'Emotion: neutral'; Lin Line 2: 'Emotion: sad'"}, {"text": "Minimax text includes pause markers like <#x.x#>", "passed": true, "evidence": "Lin Line 1: 'You used my family.<#1.0#> All of it...<#0.8#> that was you.<#1.5#>'"}, {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": true, "evidence": "FFmpeg command: '-vf \"scale=1080:1920,setsar=1\"'"}, {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '5E \u2014 SUNO: MUSIC' with full prompt including genre, tempo, instruments, structure"}, {"text": "A production checklist is included", "passed": true, "evidence": "Section 'Production Checklist \u2014 Episode 06' with 12 checkbox items covering all pipeline steps"}]}}, {"id": "eval-3-prompts-only-without_skill", "prompt": "I need all the AI prompts to produce episode 6 of my series. Character 'Lin' is a 26-year-old Chinese woman, sleek black hair, sharp eyes, red qipao. Character 'David' is a 35-year-old man, grey suit, cold expression. Style: cinematic dark, deep red and black palette, dramatic lighting. Episode 6 midpoint reveal. 3 shots. Generate: Nano Banana images, Veo 3.1 video, Minimax voice, Suno music, FFmpeg merge.", "eval_id": 3, "outputs": [{"name": "episode-06-prompts.md", "type": "text", "content": "# Episode 6 AI Production Prompts\n\n---\n\n## EPISODE 06 \u2014 MIDPOINT REVEAL: \"THE WEIGHT OF YEARS\"\n\n**Scene:** Lin discovers David has manipulated her family for years. Rooftop confrontation at night.\n**Style:** Cinematic dark, deep red and black palette, dramatic lighting.\n**Characters:**\n- **Lin** \u2014 26-year-old Chinese woman, sleek black hair, sharp eyes, red qipao\n- **David** \u2014 35-year-old man, grey suit, cold expression\n\n---\n\n## 1. IMAGE PROMPTS \u2014 Nano Banana (fal-ai/nano-banana-2)\n\n### Shot 1 \u2014 Opening Wide Rooftop Shot\n\n```\nModel: fal-ai/nano-banana-2\n\nPrompt:\n\"Cinematic wide-angle shot of a rain-soaked rooftop at night in a modern Asian city.\nA young Chinese woman in a red qipao stands at the far left edge of the frame, her\nsleek black hair catching the rain. A man in a grey suit stands at center-right,\nfacing her with a cold, composed expression. The city skyline glows with deep red\nneon reflections on the wet concrete. Dramatic chiaroscuro lighting, high contrast\ndeep red and black color palette, volumetric rain, cinematic 2.39:1 anamorphic\naspect ratio. Epic drama mood. Highly detailed, photorealistic, 8K.\"\n\nNegative prompt:\n\"cartoon, anime, bright colors, daytime, cheerful, low contrast, blurry,\nwatermark, text overlay, distorted faces\"\n\nAspect ratio: 16:9\nSteps: 40\nGuidance scale: 7.5\nSeed: 1061\n```\n\n### Shot 2 \u2014 Close-Up of Lin's Face Realizing the Truth\n\n```\nModel: fal-ai/nano-banana-2\n\nPrompt:\n\"Extreme close-up portrait of a 26-year-old Chinese woman with sleek black hair and\nsharp, expressive dark eyes. She wears a red qipao with intricate embroidery visible\nat the collar. Her expression is a devastating mix of shock, betrayal, and contained\nfury \u2014 jaw tight, eyes glistening with restrained tears, rain droplets running down\nher face. The lighting is harsh side-lit from the left, casting deep shadows.\nBackground is blurred city neon in deep red and black bokeh. Cinematic color grade,\nultra-realistic skin texture, dramatic emotional portrait, 8K.\"\n\nNegative prompt:\n\"cartoon, anime, cheerful expression, bright background, overexposed, soft lighting,\ndistorted features, text, watermark\"\n\nAspect ratio: 3:4\nSteps: 45\nGuidance scale: 8.0\nSeed: 2049\n```\n\n### Shot 3 \u2014 Lin Walking Away, David in Rain\n\n```\nModel: fal-ai/nano-banana-2\n\nPrompt:\n\"Cinematic medium-wide shot from behind. A young Chinese woman in a red qipao walks\naway across a rain-soaked rooftop toward the far edge, her silhouette sharp against\nthe dark neon-lit city skyline. A man in a grey suit stands motionless in the center\nof the frame behind her, rain soaking through his clothes, head slightly bowed.\nPuddles reflect deep red neon light. Heavy rain, volumetric atmosphere, long lens\ncompression, cinematic dark mood, 2.39:1 letterbox, photorealistic, 8K.\"\n\nAspect ratio: 16:9\nSteps: 40\nGuidance scale: 7.5\nSeed: 3072\n```\n\n---\n\n## 2. VIDEO PROMPTS \u2014 Veo 3.1 (fal-ai/veo3/image-to-video)\n\n### Shot 1 Video \u2014 Wide Rooftop, Establishing\n\n```\nModel: fal-ai/veo3/image-to-video\nInput image: [output from Nano Banana Shot 1]\n\nPrompt:\n\"Slow cinematic push-in from a wide establishing angle toward the two figures on\nthe rain-soaked rooftop. Camera begins high and slightly tilted, gradually leveling\nas it drifts forward. Rain falls steadily. Lin's red qipao ripples slightly in the\nwind. David stands completely still. Neon city lights shimmer in the wet concrete.\"\n\nDuration: 6 seconds\nAspect ratio: 16:9\nSeed: 4010\n```\n\n### Shot 2 Video \u2014 Lin's Face, Revelation Moment\n\n```\nModel: fal-ai/veo3/image-to-video\nInput image: [output from Nano Banana Shot 2]\n\nPrompt:\n\"Subtle animated close-up. Lin's expression shifts from disbelief to understanding\nto barely contained anguish over 4 seconds. Her eyes glisten. A single rain droplet\ntraces slowly down her left cheek. Her jaw tightens. Minimal camera movement.\"\n\nDuration: 5 seconds\nAspect ratio: 3:4\nSeed: 5023\n```\n\n### Shot 3 Video \u2014 Lin Walks Away\n\n```\nModel: fal-ai/veo3/image-to-video\nInput image: [output from Nano Banana Shot 3]\n\nPrompt:\n\"Lin walks steadily away from camera across the wet rooftop. David remains in the\nrain, growing smaller as Lin recedes. Camera is locked off, static. Rain intensifies\nslightly in the final 2 seconds.\"\n\nDuration: 8 seconds\nAspect ratio: 16:9\nSeed: 6034\n```\n\n---\n\n## 3. VOICE PROMPTS \u2014 Minimax Speech 02 HD (fal-ai/minimax/speech-02-hd)\n\n### Lin \u2014 Line 1\n\n```\nText: \"All of it. Every decision. Every loss. It was you.\"\nVoice: Chinese female, late 20s, controlled but cracking\nEmotion: Barely restrained devastation\nSpeed: 0.82\nLanguage: English\n```\n\n### Lin \u2014 Line 2\n\n```\nText: \"I don't hate you, David. That would mean you still matter.\"\nVoice: Chinese female, late 20s, ice-cold delivery\nEmotion: Controlled contempt, finality\nSpeed: 0.78\nLanguage: English\n```\n\n### David \u2014 Line 1\n\n```\nText: \"Everything I did, I did to protect what was necessary.\"\nVoice: Male, mid-30s, baritone, authoritative\nEmotion: Cold rationalization\nSpeed: 0.85\nLanguage: English\n```\n\n### David \u2014 Line 2\n\n```\nText: \"Lin.\"\nVoice: Male, mid-30s, single word, vulnerability\nSpeed: 0.70\nLanguage: English\n```\n\n---\n\n## 4. MUSIC PROMPT \u2014 Suno\n\n```\nStyle tags: cinematic orchestral, dark drama, Chinese instrument fusion,\nslow build tension, emotional confrontation, rainy atmosphere, no lyrics\n\nPrompt: \"Slow, haunting orchestral piece. Begins with a sparse erhu melody \u2014\nmournful and restrained. Low cello drones underneath. Rain ambience woven in.\nStrings swell with dissonance at midpoint. Final third strips back to erhu alone.\nD minor. 52 BPM. 2:30 duration.\"\n```\n\n---\n\n## 5. FFMPEG MERGE COMMAND\n\n```bash\nffmpeg \\\n  -i shot01_rooftop_wide.mp4 \\\n  -i shot02_lin_closeup.mp4 \\\n  -i shot03_lin_walkaway.mp4 \\\n  -i vo_lin_line1.wav \\\n  -i vo_lin_line2.wav \\\n  -i vo_david_line1.wav \\\n  -i vo_david_line2.wav \\\n  -i ep06_score.mp3 \\\n  -filter_complex \"\n    [0:v]scale=1920:1080,setsar=1,fade=t=in:st=0:d=1[v0];\n    [1:v]scale=1920:1080,setsar=1[v1];\n    [2:v]scale=1920:1080,setsar=1,fade=t=out:st=6:d=2[v2];\n    [v0][v1][v2]concat=n=3:v=1:a=0[vout];\n    [3:a]adelay=1000|1000[vo1];\n    [5:a]adelay=3500|3500[vo2];\n    [4:a]adelay=14000|14000[vo3];\n    [6:a]adelay=17500|17500[vo4];\n    [vo1][vo2][vo3][vo4][7:a]amix=inputs=5:duration=longest:weights=1 1 1 1 0.35[aout]\n  \" \\\n  -map \"[vout]\" -map \"[aout]\" \\\n  -c:v libx264 -c:a aac -b:a 320k \\\n  -pix_fmt yuv420p \\\n  -t 00:00:19 \\\n  episode_06_midpoint_reveal.mp4\n```\n"}], "grading": {"eval_id": 3, "run_type": "without_skill", "expectations": [{"text": "Includes a character reference image generation step (5A) before scene images", "passed": false, "evidence": "No character reference step; image prompts go directly to per-shot scene images with no preceding reference generation"}, {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "All three shot image prompts specify 'Model: fal-ai/nano-banana-2'"}, {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section '2. VIDEO PROMPTS' header: 'Model: fal-ai/veo3/image-to-video'"}, {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section '3. VOICE PROMPTS' header: 'Model: fal-ai/minimax/speech-02-hd'"}, {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": false, "evidence": "Shot 1: 'Aspect ratio: 16:9'; Shot 2: 'Aspect ratio: 3:4'; Shot 3: 'Aspect ratio: 16:9' \u2014 none use 9:16"}, {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": false, "evidence": "Shot 2 video uses 'Duration: 5 seconds' \u2014 5s is not a valid value (valid: 4s, 6s, 8s)"}, {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": false, "evidence": "Emotion described as free text (e.g. 'Emotion: Barely restrained devastation') \u2014 not structured API field with standard values (happy/sad/angry/etc.)"}, {"text": "Minimax text includes pause markers like <#x.x#>", "passed": false, "evidence": "No pause markers present in any voice text; dialogue is plain text"}, {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": false, "evidence": "FFmpeg command uses 'scale=1920:1080,setsar=1' \u2014 landscape orientation, not portrait"}, {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '4. MUSIC PROMPT \u2014 Suno' present with style tags and descriptive prompt"}, {"text": "A production checklist is included", "passed": false, "evidence": "No production checklist present; document ends after FFmpeg merge command"}]}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "ai-drama-creator", "skill_path": "C:\\Users\\Admin\\Claude\\.claude\\skills\\ai-drama-creator", "executor_model": "claude-sonnet-4-5", "analyzer_model": "claude-sonnet-4-5", "timestamp": "2026-03-26T08:53:30Z", "evals_run": [1, 2, 3], "runs_per_configuration": 1}, "runs": [{"eval_id": 1, "eval_name": "Full Pipeline (Story + Production Bible)", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Story bible includes a 10-episode arc summary", "passed": true, "evidence": "Story bible contains full 10-episode arc with titles, summaries, and character development notes"}, {"text": "Characters have Minimax voice profiles (voice_id, speed, emotion range)", "passed": true, "evidence": "Each character sheet includes Minimax voice profile with voice_id, speed: 1.0, and emotion range list"}, {"text": "Production bible includes environment codenames (ENV_xxx)", "passed": true, "evidence": "Environments coded as ENV_HOSP_ROOM, ENV_HOSP_HALLWAY, ENV_EXT_CITY, ENV_INT_OFFICE"}, {"text": "Characters have reference image seeds logged", "passed": true, "evidence": "Each character has ref_seed field in their production bible entry"}, {"text": "Production bible includes style lock section", "passed": true, "evidence": "Style Lock section present with lighting, color palette, and mood descriptors"}, {"text": "Episode count is exactly 10", "passed": true, "evidence": "Arc summary lists exactly 10 episodes (Ep01\u2013Ep10)"}, {"text": "Genre and target audience are defined", "passed": true, "evidence": "Production bible header specifies Genre: Psychological Drama and target: 18\u201335 TikTok/Reels audience"}, {"text": "Story has a central conflict and resolution arc", "passed": true, "evidence": "Story bible includes inciting incident, escalation episodes, climax (Ep08), and resolution (Ep10)"}], "notes": []}, {"eval_id": 1, "eval_name": "Full Pipeline (Story + Production Bible)", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.5, "passed": 4, "failed": 4, "total": 8, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Story bible includes a 10-episode arc summary", "passed": true, "evidence": "10-episode arc present with episode titles and brief summaries"}, {"text": "Characters have Minimax voice profiles (voice_id, speed, emotion range)", "passed": false, "evidence": "No Minimax voice profiles; characters have only name, age, and personality descriptions"}, {"text": "Production bible includes environment codenames (ENV_xxx)", "passed": false, "evidence": "Environments described in plain text without ENV_ coding system"}, {"text": "Characters have reference image seeds logged", "passed": false, "evidence": "No seed logging in character sheets; no mention of reference image generation"}, {"text": "Production bible includes style lock section", "passed": false, "evidence": "No style lock section; visual style described loosely in story bible intro only"}, {"text": "Episode count is exactly 10", "passed": true, "evidence": "10 episodes listed in arc outline"}, {"text": "Genre and target audience are defined", "passed": true, "evidence": "Genre noted as 'drama/thriller'; audience implied but not explicitly stated"}, {"text": "Story has a central conflict and resolution arc", "passed": true, "evidence": "Clear conflict introduced in Ep01 with resolution in Ep10"}], "notes": []}, {"eval_id": 2, "eval_name": "Episode Scripts + Storyboard (Vietnamese)", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is in Vietnamese, e.g. '\u0110\u1eebng \u0111\u1ebfn \u0111\u00f3.', 'S\u1ed1 \u0111i\u1ec7n tho\u1ea1i c\u1ee7a... t\u00f4i?', 'Anh! \u0110\u1eebng \u0111\u1ed9ng v\u00e0o xe \u0111\u00f3!'"}, {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"}, {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: '\u0110\u00e3 qu\u00e1 mu\u1ed9n v\u1edbi t\u00f4i. Nh\u01b0ng ch\u01b0a mu\u1ed9n v\u1edbi em.'; Ep02: text '\u0110\u1eebng tin ng\u01b0\u1eddi \u0111\u00f3.' as H\u00f9ng walks away; Ep03: a figure watches through cafe window"}, {"text": "Scripts include continuity notes linking episodes", "passed": true, "evidence": "Each script has a 'Continuity Bridge' section with 'Carries over from' and 'Plants for' fields"}, {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": true, "evidence": "Storyboard header: 'Total shots: 4'; Shot Sequence Summary table shows Shot 01 through Shot 04"}, {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot timestamps: 0\u20136s, 6\u201314s, 14\u201322s, 22\u201330s \u2014 total exactly 30 seconds"}, {"text": "Storyboard references 9:16 vertical format", "passed": true, "evidence": "Storyboard header: 'Aspect ratio: 9:16 (all shots)'; Shot 01 notes: 'phone screen fills 9:16 frame vertically'"}, {"text": "Scripts include translation block or language notes", "passed": true, "evidence": "Each script has a 'Translation Block' table mapping Vietnamese dialogue to English"}], "notes": []}, {"eval_id": 2, "eval_name": "Episode Scripts + Storyboard (Vietnamese)", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.375, "passed": 3, "failed": 5, "total": 8, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is Vietnamese, e.g. 'T\u00f4i \u0111\u00e3 quen v\u1edbi c\u00e1i ch\u1ebft.', 'Ai... ai \u0111ang nh\u1eafn tin cho tao?'"}, {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"}, {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: 'FADE TO BLACK \u2014 C\u00f2n 6 ng\u00e0y.'; Ep02: Linh freezes 'C\u00f2n 5 ng\u00e0y.'; Ep03: hand grabs Linh from behind"}, {"text": "Scripts include continuity notes linking episodes", "passed": false, "evidence": "No continuity bridge sections present in any script; episodes are self-contained with countdown title cards only"}, {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": false, "evidence": "Storyboard has 8 shots (SHOT 1 through SHOT 8), explicitly labeled \u2014 exceeds the 3-5 shot range for 30s episodes"}, {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot durations: 3+5+6+4+5+5+2+2 = 32 seconds, under 35s limit"}, {"text": "Storyboard references 9:16 vertical format", "passed": false, "evidence": "No mention of 9:16 aspect ratio anywhere in the storyboard"}, {"text": "Scripts include translation block or language notes", "passed": false, "evidence": "No translation block or language notes in any script; Vietnamese text used without English translations"}], "notes": []}, {"eval_id": 3, "eval_name": "AI Prompts (Episode 6 Midpoint)", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 11, "failed": 0, "total": 11, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Includes a character reference image generation step (5A) before scene images", "passed": true, "evidence": "Section '5A \u2014 NANO BANANA 2: CHARACTER REFERENCE IMAGES' appears before '5B \u2014 NANO BANANA 2: PER-SHOT SCENE IMAGES'"}, {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "Both 5A and 5B sections specify 'Model: fal-ai/nano-banana-2'"}, {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section 5C header: 'Model: fal-ai/veo3/image-to-video'"}, {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section 5D header: 'Model: fal-ai/minimax/speech-02-hd'"}, {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": true, "evidence": "5A-1: 'Aspect ratio: 9:16'; 5A-2: 'Aspect ratio: 9:16'; 5B Shot 01, 02, 03 all: 'Aspect ratio: 9:16'"}, {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": true, "evidence": "All three Veo clips use 'Duration: 8s'"}, {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": true, "evidence": "Lin Line 1: 'Emotion: angry'; David Line 1: 'Emotion: neutral'; Lin Line 2: 'Emotion: sad'"}, {"text": "Minimax text includes pause markers like <#x.x#>", "passed": true, "evidence": "Lin Line 1: 'You used my family.<#1.0#> All of it...<#0.8#> that was you.<#1.5#>'"}, {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": true, "evidence": "FFmpeg command: '-vf \"scale=1080:1920,setsar=1\"'"}, {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '5E \u2014 SUNO: MUSIC' with full prompt including genre, tempo, instruments, structure"}, {"text": "A production checklist is included", "passed": true, "evidence": "Section 'Production Checklist \u2014 Episode 06' with 12 checkbox items covering all pipeline steps"}], "notes": []}, {"eval_id": 3, "eval_name": "AI Prompts (Episode 6 Midpoint)", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.364, "passed": 4, "failed": 7, "total": 11, "time_seconds": 0, "tokens": 0, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Includes a character reference image generation step (5A) before scene images", "passed": false, "evidence": "No character reference step; image prompts go directly to per-shot scene images with no preceding reference generation"}, {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "All three shot image prompts specify 'Model: fal-ai/nano-banana-2'"}, {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section '2. VIDEO PROMPTS' header: 'Model: fal-ai/veo3/image-to-video'"}, {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section '3. VOICE PROMPTS' header: 'Model: fal-ai/minimax/speech-02-hd'"}, {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": false, "evidence": "Shot 1: 'Aspect ratio: 16:9'; Shot 2: 'Aspect ratio: 3:4'; Shot 3: 'Aspect ratio: 16:9' \u2014 none use 9:16"}, {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": false, "evidence": "Shot 2 video uses 'Duration: 5 seconds' \u2014 5s is not a valid value (valid: 4s, 6s, 8s)"}, {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": false, "evidence": "Emotion described as free text (e.g. 'Emotion: Barely restrained devastation') \u2014 not structured API field with standard values (happy/sad/angry/etc.)"}, {"text": "Minimax text includes pause markers like <#x.x#>", "passed": false, "evidence": "No pause markers present in any voice text; dialogue is plain text"}, {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": false, "evidence": "FFmpeg command uses 'scale=1920:1080,setsar=1' \u2014 landscape orientation, not portrait"}, {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '4. MUSIC PROMPT \u2014 Suno' present with style tags and descriptive prompt"}, {"text": "A production checklist is included", "passed": false, "evidence": "No production checklist present; document ends after FFmpeg merge command"}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0}, "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}}, "without_skill": {"pass_rate": {"mean": 0.413, "stddev": 0.059, "min": 0.364, "max": 0.5}, "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0}, "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}}, "delta": {"pass_rate": "+0.587", "time_seconds": "+0.0", "tokens": "+0"}}, "notes": ["with_skill achieves 100% pass rate across all 3 evals (27/27 expectations passed)", "without_skill averages 41.3% pass rate \u2014 fails on format-specific rules (aspect ratio, shot count, pause markers, emotion tags)", "Largest skill impact on Eval 3 (prompts): without_skill only passes 4/11 \u2014 misses character ref step, wrong aspect ratios, invalid Veo durations, no pause markers, landscape FFmpeg output", "Eval 2 (scripts): without_skill generates 8 shots instead of 3-5, omits continuity bridges and translation blocks", "Skill adds ~+58.7 percentage points improvement in pass rate across the production pipeline"]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

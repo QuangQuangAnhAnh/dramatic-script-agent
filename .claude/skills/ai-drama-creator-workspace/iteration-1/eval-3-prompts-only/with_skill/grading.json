@@ -1,0 +1,17 @@
+{
+  "eval_id": 3,
+  "run_type": "with_skill",
+  "expectations": [
+    {"text": "Includes a character reference image generation step (5A) before scene images", "passed": true, "evidence": "Section '5A — NANO BANANA 2: CHARACTER REFERENCE IMAGES' appears before '5B — NANO BANANA 2: PER-SHOT SCENE IMAGES'"},
+    {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "Both 5A and 5B sections specify 'Model: fal-ai/nano-banana-2'"},
+    {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section 5C header: 'Model: fal-ai/veo3/image-to-video'"},
+    {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section 5D header: 'Model: fal-ai/minimax/speech-02-hd'"},
+    {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": true, "evidence": "5A-1: 'Aspect ratio: 9:16'; 5A-2: 'Aspect ratio: 9:16'; 5B Shot 01, 02, 03 all: 'Aspect ratio: 9:16'"},
+    {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": true, "evidence": "All three Veo clips use 'Duration: 8s'"},
+    {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": true, "evidence": "Lin Line 1: 'Emotion: angry'; David Line 1: 'Emotion: neutral'; Lin Line 2: 'Emotion: sad'"},
+    {"text": "Minimax text includes pause markers like <#x.x#>", "passed": true, "evidence": "Lin Line 1: 'You used my family.<#1.0#> All of it...<#0.8#> that was you.<#1.5#>'"},
+    {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": true, "evidence": "FFmpeg command: '-vf \"scale=1080:1920,setsar=1\"'"},
+    {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '5E — SUNO: MUSIC' with full prompt including genre, tempo, instruments, structure"},
+    {"text": "A production checklist is included", "passed": true, "evidence": "Section 'Production Checklist — Episode 06' with 12 checkbox items covering all pipeline steps"}
+  ]
+}

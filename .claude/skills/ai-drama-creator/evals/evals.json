@@ -1,0 +1,23 @@
+{
+  "skill_name": "ai-drama-creator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to make a 10-episode drama series about a woman who finds out her husband has a secret second family living across town. It's going to be intense and emotional — like a psychological thriller mixed with romance betrayal. Can you run the full pipeline? Start with the story bible and production bible first.",
+      "expected_output": "A complete story-bible.md with 10-episode arc table including cliffhangers, logline, themes, and settings. Then a production-bible.md with at least 2 character sheets (wife protagonist + husband) with detailed appearance descriptions for Nano Banana, voice profiles for Minimax, a visual style guide with color palette and lighting, and an environment library with ENV codes.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Write the scripts for episodes 1, 2, and 3 of my drama. The story: a young detective starts receiving text messages from a future version of herself warning her about a murder that hasn't happened yet. Each episode is 30 seconds, Vietnamese language, emotional and suspenseful. I need the scripts plus the storyboard for episode 1.",
+      "expected_output": "Three episode scripts (episode-01 through episode-03) each with ~80 words of Vietnamese dialogue/narration, scene breakdowns, cliffhangers, and continuity bridge notes. Plus episode-01-storyboard.md with 3-5 shots specifying timestamps that add up to ~30s, shot types, 9:16 format, and emotional direction for each shot.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I need all the AI prompts to produce episode 6 of my series. Here's what I have: Character 'Lin' is a 26-year-old Chinese woman, sleek black hair, sharp eyes, wears a red qipao. Character 'David' is a 35-year-old man, grey suit, cold expression. Style: cinematic dark, deep red and black palette, dramatic lighting. Episode 6 is the midpoint reveal — Lin discovers David has been manipulating her family for years. She confronts him on a rooftop at night. 3 shots: opening wide rooftop shot, close-up of Lin's face when she realizes the truth, final shot of her walking away leaving David in the rain. Generate all prompts: Nano Banana images, Veo 3.1 video, Minimax voice, Suno music, FFmpeg merge.",
+      "expected_output": "A complete episode-06-prompts.md with: Nano Banana 2 character reference prompts for Lin and David (correct model ID fal-ai/nano-banana-2, 9:16 aspect ratio, seed noted), Nano Banana per-shot prompts for all 3 scenes referencing character images, Veo 3.1 prompts (fal-ai/veo3/image-to-video) with correct duration choices (4s/6s/8s), Minimax Speech-02 HD blocks with emotion tags and pause markers, a Suno music prompt for midpoint episode mood, and an FFmpeg merge command for 3 shots.",
+      "files": []
+    }
+  ]
+}

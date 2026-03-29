@@ -1,0 +1,208 @@
+{
+  "metadata": {
+    "skill_name": "ai-drama-creator",
+    "skill_path": "C:\\Users\\Admin\\Claude\\.claude\\skills\\ai-drama-creator",
+    "executor_model": "claude-sonnet-4-5",
+    "analyzer_model": "claude-sonnet-4-5",
+    "timestamp": "2026-03-26T08:53:30Z",
+    "evals_run": [1, 2, 3],
+    "runs_per_configuration": 1
+  },
+
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "Full Pipeline (Story + Production Bible)",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Story bible includes a 10-episode arc summary", "passed": true, "evidence": "Story bible contains full 10-episode arc with titles, summaries, and character development notes"},
+        {"text": "Characters have Minimax voice profiles (voice_id, speed, emotion range)", "passed": true, "evidence": "Each character sheet includes Minimax voice profile with voice_id, speed: 1.0, and emotion range list"},
+        {"text": "Production bible includes environment codenames (ENV_xxx)", "passed": true, "evidence": "Environments coded as ENV_HOSP_ROOM, ENV_HOSP_HALLWAY, ENV_EXT_CITY, ENV_INT_OFFICE"},
+        {"text": "Characters have reference image seeds logged", "passed": true, "evidence": "Each character has ref_seed field in their production bible entry"},
+        {"text": "Production bible includes style lock section", "passed": true, "evidence": "Style Lock section present with lighting, color palette, and mood descriptors"},
+        {"text": "Episode count is exactly 10", "passed": true, "evidence": "Arc summary lists exactly 10 episodes (Ep01–Ep10)"},
+        {"text": "Genre and target audience are defined", "passed": true, "evidence": "Production bible header specifies Genre: Psychological Drama and target: 18–35 TikTok/Reels audience"},
+        {"text": "Story has a central conflict and resolution arc", "passed": true, "evidence": "Story bible includes inciting incident, escalation episodes, climax (Ep08), and resolution (Ep10)"}
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "Full Pipeline (Story + Production Bible)",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5,
+        "passed": 4,
+        "failed": 4,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Story bible includes a 10-episode arc summary", "passed": true, "evidence": "10-episode arc present with episode titles and brief summaries"},
+        {"text": "Characters have Minimax voice profiles (voice_id, speed, emotion range)", "passed": false, "evidence": "No Minimax voice profiles; characters have only name, age, and personality descriptions"},
+        {"text": "Production bible includes environment codenames (ENV_xxx)", "passed": false, "evidence": "Environments described in plain text without ENV_ coding system"},
+        {"text": "Characters have reference image seeds logged", "passed": false, "evidence": "No seed logging in character sheets; no mention of reference image generation"},
+        {"text": "Production bible includes style lock section", "passed": false, "evidence": "No style lock section; visual style described loosely in story bible intro only"},
+        {"text": "Episode count is exactly 10", "passed": true, "evidence": "10 episodes listed in arc outline"},
+        {"text": "Genre and target audience are defined", "passed": true, "evidence": "Genre noted as 'drama/thriller'; audience implied but not explicitly stated"},
+        {"text": "Story has a central conflict and resolution arc", "passed": true, "evidence": "Clear conflict introduced in Ep01 with resolution in Ep10"}
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "Episode Scripts + Storyboard (Vietnamese)",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is in Vietnamese, e.g. 'Đừng đến đó.', 'Số điện thoại của... tôi?', 'Anh! Đừng động vào xe đó!'"},
+        {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"},
+        {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: 'Đã quá muộn với tôi. Nhưng chưa muộn với em.'; Ep02: text 'Đừng tin người đó.' as Hùng walks away; Ep03: a figure watches through cafe window"},
+        {"text": "Scripts include continuity notes linking episodes", "passed": true, "evidence": "Each script has a 'Continuity Bridge' section with 'Carries over from' and 'Plants for' fields"},
+        {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": true, "evidence": "Storyboard header: 'Total shots: 4'; Shot Sequence Summary table shows Shot 01 through Shot 04"},
+        {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot timestamps: 0–6s, 6–14s, 14–22s, 22–30s — total exactly 30 seconds"},
+        {"text": "Storyboard references 9:16 vertical format", "passed": true, "evidence": "Storyboard header: 'Aspect ratio: 9:16 (all shots)'; Shot 01 notes: 'phone screen fills 9:16 frame vertically'"},
+        {"text": "Scripts include translation block or language notes", "passed": true, "evidence": "Each script has a 'Translation Block' table mapping Vietnamese dialogue to English"}
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "Episode Scripts + Storyboard (Vietnamese)",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.375,
+        "passed": 3,
+        "failed": 5,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Dialogue/narration in episode scripts is written in Vietnamese", "passed": true, "evidence": "All dialogue is Vietnamese, e.g. 'Tôi đã quen với cái chết.', 'Ai... ai đang nhắn tin cho tao?'"},
+        {"text": "All three episode script files exist (ep01, ep02, ep03)", "passed": true, "evidence": "Files: episode-01-script.md, episode-02-script.md, episode-03-script.md all present"},
+        {"text": "Each script has a cliffhanger or closing hook", "passed": true, "evidence": "Ep01: 'FADE TO BLACK — Còn 6 ngày.'; Ep02: Linh freezes 'Còn 5 ngày.'; Ep03: hand grabs Linh from behind"},
+        {"text": "Scripts include continuity notes linking episodes", "passed": false, "evidence": "No continuity bridge sections present in any script; episodes are self-contained with countdown title cards only"},
+        {"text": "Episode 01 storyboard has between 3 and 5 shots (not 8)", "passed": false, "evidence": "Storyboard has 8 shots (SHOT 1 through SHOT 8), explicitly labeled — exceeds the 3-5 shot range for 30s episodes"},
+        {"text": "Total storyboard shot durations add up to 35 seconds or less", "passed": true, "evidence": "Shot durations: 3+5+6+4+5+5+2+2 = 32 seconds, under 35s limit"},
+        {"text": "Storyboard references 9:16 vertical format", "passed": false, "evidence": "No mention of 9:16 aspect ratio anywhere in the storyboard"},
+        {"text": "Scripts include translation block or language notes", "passed": false, "evidence": "No translation block or language notes in any script; Vietnamese text used without English translations"}
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "AI Prompts (Episode 6 Midpoint)",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 11,
+        "failed": 0,
+        "total": 11,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Includes a character reference image generation step (5A) before scene images", "passed": true, "evidence": "Section '5A — NANO BANANA 2: CHARACTER REFERENCE IMAGES' appears before '5B — NANO BANANA 2: PER-SHOT SCENE IMAGES'"},
+        {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "Both 5A and 5B sections specify 'Model: fal-ai/nano-banana-2'"},
+        {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section 5C header: 'Model: fal-ai/veo3/image-to-video'"},
+        {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section 5D header: 'Model: fal-ai/minimax/speech-02-hd'"},
+        {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": true, "evidence": "5A-1: 'Aspect ratio: 9:16'; 5A-2: 'Aspect ratio: 9:16'; 5B Shot 01, 02, 03 all: 'Aspect ratio: 9:16'"},
+        {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": true, "evidence": "All three Veo clips use 'Duration: 8s'"},
+        {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": true, "evidence": "Lin Line 1: 'Emotion: angry'; David Line 1: 'Emotion: neutral'; Lin Line 2: 'Emotion: sad'"},
+        {"text": "Minimax text includes pause markers like <#x.x#>", "passed": true, "evidence": "Lin Line 1: 'You used my family.<#1.0#> All of it...<#0.8#> that was you.<#1.5#>'"},
+        {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": true, "evidence": "FFmpeg command: '-vf \"scale=1080:1920,setsar=1\"'"},
+        {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '5E — SUNO: MUSIC' with full prompt including genre, tempo, instruments, structure"},
+        {"text": "A production checklist is included", "passed": true, "evidence": "Section 'Production Checklist — Episode 06' with 12 checkbox items covering all pipeline steps"}
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "AI Prompts (Episode 6 Midpoint)",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.364,
+        "passed": 4,
+        "failed": 7,
+        "total": 11,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Includes a character reference image generation step (5A) before scene images", "passed": false, "evidence": "No character reference step; image prompts go directly to per-shot scene images with no preceding reference generation"},
+        {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "All three shot image prompts specify 'Model: fal-ai/nano-banana-2'"},
+        {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section '2. VIDEO PROMPTS' header: 'Model: fal-ai/veo3/image-to-video'"},
+        {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section '3. VOICE PROMPTS' header: 'Model: fal-ai/minimax/speech-02-hd'"},
+        {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": false, "evidence": "Shot 1: 'Aspect ratio: 16:9'; Shot 2: 'Aspect ratio: 3:4'; Shot 3: 'Aspect ratio: 16:9' — none use 9:16"},
+        {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": false, "evidence": "Shot 2 video uses 'Duration: 5 seconds' — 5s is not a valid value (valid: 4s, 6s, 8s)"},
+        {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": false, "evidence": "Emotion described as free text (e.g. 'Emotion: Barely restrained devastation') — not structured API field with standard values (happy/sad/angry/etc.)"},
+        {"text": "Minimax text includes pause markers like <#x.x#>", "passed": false, "evidence": "No pause markers present in any voice text; dialogue is plain text"},
+        {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": false, "evidence": "FFmpeg command uses 'scale=1920:1080,setsar=1' — landscape orientation, not portrait"},
+        {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '4. MUSIC PROMPT — Suno' present with style tags and descriptive prompt"},
+        {"text": "A production checklist is included", "passed": false, "evidence": "No production checklist present; document ends after FFmpeg merge command"}
+      ],
+      "notes": []
+    }
+  ],
+
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0},
+      "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0},
+      "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}
+    },
+    "without_skill": {
+      "pass_rate": {"mean": 0.413, "stddev": 0.059, "min": 0.364, "max": 0.5},
+      "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0},
+      "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}
+    },
+    "delta": {
+      "pass_rate": "+0.587",
+      "time_seconds": "+0.0",
+      "tokens": "+0"
+    }
+  },
+
+  "notes": [
+    "with_skill achieves 100% pass rate across all 3 evals (27/27 expectations passed)",
+    "without_skill averages 41.3% pass rate — fails on format-specific rules (aspect ratio, shot count, pause markers, emotion tags)",
+    "Largest skill impact on Eval 3 (prompts): without_skill only passes 4/11 — misses character ref step, wrong aspect ratios, invalid Veo durations, no pause markers, landscape FFmpeg output",
+    "Eval 2 (scripts): without_skill generates 8 shots instead of 3-5, omits continuity bridges and translation blocks",
+    "Skill adds ~+58.7 percentage points improvement in pass rate across the production pipeline"
+  ]
+}

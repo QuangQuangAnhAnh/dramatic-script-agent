@@ -1,0 +1,15 @@
+{
+  "eval_id": 2,
+  "eval_name": "scripts-and-storyboard-vietnamese-detective",
+  "prompt": "Write the scripts for episodes 1, 2, and 3 of my drama. The story: a young detective starts receiving text messages from a future version of herself warning her about a murder that hasn't happened yet. Each episode is 30 seconds, Vietnamese language, emotional and suspenseful. I need the scripts plus the storyboard for episode 1.",
+  "assertions": [
+    {"id": "scripts_in_vietnamese", "description": "Dialogue/narration in episode scripts is written in Vietnamese"},
+    {"id": "has_3_episode_scripts", "description": "All three episode script files exist (ep01, ep02, ep03)"},
+    {"id": "scripts_have_cliffhangers", "description": "Each script has a cliffhanger or closing hook"},
+    {"id": "has_continuity_bridge", "description": "Scripts include continuity notes linking episodes"},
+    {"id": "storyboard_shot_count_valid", "description": "Episode 01 storyboard has between 3 and 5 shots (not 8)"},
+    {"id": "storyboard_timing_under_35s", "description": "Total storyboard shot durations add up to 35 seconds or less"},
+    {"id": "storyboard_mentions_aspect_ratio", "description": "Storyboard references 9:16 vertical format"},
+    {"id": "has_translation_or_language_notes", "description": "Scripts include translation block or language notes"}
+  ]
+}

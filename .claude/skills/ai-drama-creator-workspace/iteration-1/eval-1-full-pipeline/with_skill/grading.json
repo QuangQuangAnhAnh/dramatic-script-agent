@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "run_type": "with_skill",
+  "expectations": [
+    {"text": "story-bible.md contains a table or list covering all 10 episodes", "passed": true, "evidence": "Markdown table with rows Ep 01–10 under '10-Episode Arc'"},
+    {"text": "Every episode entry in the arc includes a cliffhanger or hook", "passed": true, "evidence": "All 10 rows have a populated 'Cliffhanger/Hook' column with specific story beats"},
+    {"text": "production-bible.md has detailed sheets for at least 2 characters", "passed": true, "evidence": "Full sheets for Maya Chen, Ren Soriano, Daniel Cho, and Grace Park — 4 characters"},
+    {"text": "At least one character sheet includes age, hair, eyes, outfit specifics", "passed": true, "evidence": "Maya: age 38, 'Dark brown-black, collar-length bob', 'Dark brown, almond-shaped' eyes, 'Tailored slate-gray blazer over a white silk blouse, dark trousers'"},
+    {"text": "At least one character has a voice profile with tone/pacing/emotion notes", "passed": true, "evidence": "Maya Voice Profile: 'Tone: Low, precise, controlled', 'Pacing: Measured, deliberate', 'Emotional range: Composed baseline; cracks into cold fury'"},
+    {"text": "production-bible.md contains a visual style guide with color palette and lighting", "passed": true, "evidence": "Visual Style Guide with palette (Cold slate blue, Warm amber/honey, Pale bone white) and lighting ('Motivated natural light with deep shadow pockets')"},
+    {"text": "production-bible.md includes named/coded locations with descriptions", "passed": true, "evidence": "Six coded environments: ENV_MAYA_HOME, ENV_REN_HOME, ENV_COFFEE_SHOP, ENV_OFFICE, ENV_PI_OFFICE, ENV_STREET_OUTSIDE — each with description"},
+    {"text": "At least one environment has a reusable image generation prompt fragment", "passed": true, "evidence": "Every environment has an 'Image gen reference prompt fragment', e.g. ENV_MAYA_HOME: 'modern open-plan suburban home interior, slate gray and white palette, 9:16 vertical'"}
+  ]
+}

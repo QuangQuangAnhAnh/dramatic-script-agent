@@ -1,0 +1,17 @@
+{
+  "eval_id": 3,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "Includes a character reference image generation step (5A) before scene images", "passed": false, "evidence": "No character reference step; image prompts go directly to per-shot scene images with no preceding reference generation"},
+    {"text": "Prompts reference fal-ai/nano-banana-2", "passed": true, "evidence": "All three shot image prompts specify 'Model: fal-ai/nano-banana-2'"},
+    {"text": "Video prompts reference fal-ai/veo3/image-to-video", "passed": true, "evidence": "Section '2. VIDEO PROMPTS' header: 'Model: fal-ai/veo3/image-to-video'"},
+    {"text": "Voice prompts reference fal-ai/minimax/speech-02-hd", "passed": true, "evidence": "Section '3. VOICE PROMPTS' header: 'Model: fal-ai/minimax/speech-02-hd'"},
+    {"text": "All image generation prompts specify 9:16 aspect ratio", "passed": false, "evidence": "Shot 1: 'Aspect ratio: 16:9'; Shot 2: 'Aspect ratio: 3:4'; Shot 3: 'Aspect ratio: 16:9' — none use 9:16"},
+    {"text": "Veo clip durations are 4s, 6s, or 8s (valid values)", "passed": false, "evidence": "Shot 2 video uses 'Duration: 5 seconds' — 5s is not a valid value (valid: 4s, 6s, 8s)"},
+    {"text": "Minimax voice blocks include an emotion: field with valid values", "passed": false, "evidence": "Emotion described as free text (e.g. 'Emotion: Barely restrained devastation') — not structured API field with standard values (happy/sad/angry/etc.)"},
+    {"text": "Minimax text includes pause markers like <#x.x#>", "passed": false, "evidence": "No pause markers present in any voice text; dialogue is plain text"},
+    {"text": "FFmpeg command scales to 1080:1920 (9:16 portrait), not 1920:1080", "passed": false, "evidence": "FFmpeg command uses 'scale=1920:1080,setsar=1' — landscape orientation, not portrait"},
+    {"text": "Suno music prompt section is present", "passed": true, "evidence": "Section '4. MUSIC PROMPT — Suno' present with style tags and descriptive prompt"},
+    {"text": "A production checklist is included", "passed": false, "evidence": "No production checklist present; document ends after FFmpeg merge command"}
+  ]
+}
